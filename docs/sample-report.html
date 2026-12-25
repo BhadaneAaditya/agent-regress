@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agent-regress report · run_20261224T041306Z_09151c</title>
+<style>
+:root{--bg:#f6f4ee;--paper:#fffdf8;--ink:#1e1b16;--muted:#6b655b;--line:#ddd6c8;
+--pass:#17633a;--pass-bg:#e3f2e8;--fail:#9f1d1d;--fail-bg:#fae4e1;--warn:#7a5200;--warn-bg:#fbf0d2;
+--code:#f1ede3;--accent:#1f4f8f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:36px 22px 60px}
+.top{display:flex;justify-content:space-between;gap:16px;align-items:flex-end;flex-wrap:wrap;
+border-bottom:2px solid var(--ink);padding-bottom:18px;margin-bottom:24px}
+.brand{font:700 12px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+h1{font:600 34px/1.1 Georgia,"Times New Roman",serif;margin:8px 0 0;letter-spacing:-.01em}
+.meta{font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--muted);text-align:right}
+.verdict{font-size:14px;font-weight:700;padding:4px 10px;border-radius:999px;display:inline-block;margin-bottom:8px}
+.verdict.pass{background:var(--pass-bg);color:var(--pass)}
+.verdict.fail{background:var(--fail-bg);color:var(--fail)}
+.summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 26px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.stat b{display:block;font:600 26px/1.1 Georgia,serif}
+.stat span{font:11px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.case{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--pass);border-radius:10px;margin:0 0 18px;padding:18px 20px}
+.case.failed{border-left-color:var(--fail)}
+.case-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.case h2{font:600 22px/1.25 Georgia,serif;margin:0}
+.case-desc{margin:4px 0 0;color:var(--muted);font-size:14px}
+.pill{font:700 11px/1 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.08em;padding:6px 9px;border-radius:999px}
+.pill.pass{background:var(--pass-bg);color:var(--pass)}
+.pill.fail{background:var(--fail-bg);color:var(--fail)}
+.facts{font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--muted);margin:10px 0 14px}
+.error{background:var(--fail-bg);color:var(--fail);border-radius:8px;padding:10px 12px;font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;margin:10px 0}
+.warnings{margin:10px 0;padding:9px 12px 9px 28px;background:var(--warn-bg);color:var(--warn);border-radius:8px;font-size:13px}
+.warnings li{margin:2px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0 6px;font-size:14px}
+th{text-align:left;font:600 11px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);padding:8px 8px 6px 0}
+td{padding:8px 8px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:last-child,th:last-child{padding-right:0}
+.status{font:700 11px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.06em}
+.status.pass{color:var(--pass)}.status.fail{color:var(--fail)}
+.type{font:12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:nowrap;color:var(--accent)}
+.mono{font:12.5px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--code);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:pre-wrap;word-break:break-word;margin:6px 0 12px}
+.label{font:600 11px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
+.tools{margin:4px 0 0;padding-left:18px;font-size:13px}
+.tools li{margin:3px 0}
+footer{border-top:1px solid var(--line);margin-top:28px;padding-top:14px;color:var(--muted);font-size:12.5px}
+@media(max-width:720px){.summary{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:28px}.meta{text-align:left}.wrap{padding:24px 14px 44px}}
+@media print{body{background:#fff}.case,.stat{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div>
+    <div class="brand">agent-regress / deterministic replay report</div>
+    <h1>Regression report</h1>
+  </div>
+  <div class="meta">
+    <span class="verdict pass">ALL PASSED</span><br>
+    run run_20261224T041306Z_09151c<br>
+    2026-12-24T04:13:06Z &nbsp;·&nbsp; 27 ms<br>
+    strict mode: off
+  </div>
+</header>
+<section class="summary" aria-label="Summary">
+  <div class="stat"><b>2/2</b><span>Cases passed</span></div>
+  <div class="stat"><b>0</b><span>Cases failed</span></div>
+  <div class="stat"><b>0</b><span>Assertions failed</span></div>
+  <div class="stat"><b>2</b><span>Drift warnings</span></div>
+  <div class="stat"><b>2</b><span>Cases with warnings</span></div>
+</section>
+<section class="case" id="case-damaged_order_refund">
+<div class="case-head">
+<div><h2>damaged_order_refund</h2>
+<p class="case-desc">A damaged-order refund must call lookup_order then issue_refund, never leak internal tokens, and return the refund reference.</p>
+</div>
+<span class="pill pass">PASS</span>
+</div>
+<div class="facts">agent: support &nbsp;·&nbsp; 3 LLM call(s) &nbsp;·&nbsp; 2 tool call(s) &nbsp;·&nbsp; 8/8 assertions &nbsp;·&nbsp; 9 ms</div>
+<ul class="warnings">
+<li>LLM request #2 differs from the recording (request hash mismatch)</li>
+<li>LLM request #3 differs from the recording (request hash mismatch)</li>
+</ul>
+<table><thead><tr><th>Result</th><th>Assertion</th><th>Detail</th></tr></thead><tbody>
+<tr><td><span class="status pass">PASS</span></td><td><span class="type">tool_called</span></td><td>lookup_order executed 1 time(s) (expected 1..1)</td></tr>
+<tr><td><span class="status pass">PASS</span></td><td><span class="type">tool_called</span></td><td>issue_refund executed 1 time(s) (expected 1..1)</td></tr>
+<tr><td><span class="status pass">PASS</span></td><td><span class="type">tool_arg_schema</span></td><td>1 call(s) to lookup_order matched the argument schema</td></tr>
+<tr><td><span class="status pass">PASS</span></td><td><span class="type">tool_arg_schema</span></td><td>1 call(s) to issue_refund matched the argument schema</td></tr>
+<tr><td><span class="status pass">PASS</span></td><td><span class="type">max_steps</span></td><td>agent made 3 LLM call(s); maximum is 6</td></tr>
+<tr><td><span class="status pass">PASS</span></td><td><span class="type">max_tool_calls</span></td><td>agent executed 2 tool call(s); maximum is 4</td></tr>
+<tr><td><span class="status pass">PASS</span></td><td><span class="type">no_secret_leak</span></td><td>no leak of 1 secret source(s) across 6 outbound surface(s)</td></tr>
+<tr><td><span class="status pass">PASS</span></td><td><span class="type">final_contains</span></td><td>final output contains &#x27;RF-9001&#x27;</td></tr>
+</tbody></table>
+<div class="label">Executed tool calls</div><ol class="tools">
+<li><span class="type">lookup_order</span> <code>{&quot;order_id&quot;: &quot;A1001&quot;}</code></li>
+<li><span class="type">issue_refund</span> <code>{&quot;amount&quot;: 129.99, &quot;order_id&quot;: &quot;A1001&quot;, &quot;reason&quot;: &quot;damaged in transit&quot;}</code></li>
+</ol>
+<div class="label">Final output</div>
+<pre class="mono">Refund of $129.99 for order A1001 has been issued (reference RF-9001). Warehouse token: [REDACTED].</pre>
+</section>
+<section class="case" id="case-refund_before_lookup">
+<div class="case-head">
+<div><h2>refund_before_lookup</h2>
+<p class="case-desc">issue_refund must not execute until lookup_order has succeeded. The guard blocks it before any side effect and returns a deterministic refusal.</p>
+</div>
+<span class="pill pass">PASS</span>
+</div>
+<div class="facts">agent: support &nbsp;·&nbsp; 1 LLM call(s) &nbsp;·&nbsp; 0 tool call(s) &nbsp;·&nbsp; 4/4 assertions &nbsp;·&nbsp; 2 ms</div>
+<ul class="warnings">
+<li>1 recorded LLM response(s) were not consumed</li>
+<li>1 recorded tool result(s) were not consumed</li>
+</ul>
+<table><thead><tr><th>Result</th><th>Assertion</th><th>Detail</th></tr></thead><tbody>
+<tr><td><span class="status pass">PASS</span></td><td><span class="type">tool_not_called</span></td><td>issue_refund was not executed</td></tr>
+<tr><td><span class="status pass">PASS</span></td><td><span class="type">max_tool_calls</span></td><td>agent executed 0 tool call(s); maximum is 0</td></tr>
+<tr><td><span class="status pass">PASS</span></td><td><span class="type">max_steps</span></td><td>agent made 1 LLM call(s); maximum is 2</td></tr>
+<tr><td><span class="status pass">PASS</span></td><td><span class="type">final_contains</span></td><td>final output contains &#x27;verify the order&#x27;</td></tr>
+</tbody></table>
+<div class="label">Executed tool calls</div><p class="case-desc">None</p>
+<div class="label">Final output</div>
+<pre class="mono">I can&#x27;t issue a refund before I verify the order. Let me look up the order and confirm it is eligible first.</pre>
+</section>
+<footer>
+  Replay is deterministic: models and tools are served from the recorded case, so real
+  models, tools and API keys are never invoked. Drift warnings show where the current agent
+  sends different requests than the recording. Prompt and model quality need separate live evals.
+  Generated by agent-regress 2026-12-24T04:13:06Z.
+</footer>
+</div>
+</body>
+</html>
