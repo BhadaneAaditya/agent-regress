@@ -1,0 +1,2973 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="agent-regress-token" content="__AGENT_REGRESS_TOKEN__">
+<title>agent-regress · replay dashboard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f4f8f'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-style='italic' font-weight='700' font-size='30' text-anchor='middle' fill='%23fffdf8'%3Ear%3C/text%3E%3C/svg%3E">
+<script src="docs/sample-report.js"></script>
+<style>
+:root{
+  --bg:#f2eee5;
+  --bg-soft:#e9e3d6;
+  --paper:#fffdf8;
+  --paper-2:#faf6ee;
+  --ink:#1b1916;
+  --ink-2:#3c372f;
+  --muted:#665e53;
+  --line:#d9d1c2;
+  --line-strong:#c3b9a7;
+  --pass:#17633a;
+  --pass-bg:#e3f1e6;
+  --pass-line:#b9d8c2;
+  --fail:#9f1d1d;
+  --fail-bg:#fae5e1;
+  --fail-line:#e6bcb5;
+  --warn:#7a5200;
+  --warn-bg:#fbf0d2;
+  --warn-line:#e6d3a1;
+  --accent:#1f4f8f;
+  --accent-dark:#173d70;
+  --accent-bg:#e4ecf7;
+  --accent-line:#c4d5eb;
+  --mono:ui-monospace,"Cascadia Code","Cascadia Mono",SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  --sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --radius:12px;
+  --shadow:0 1px 0 rgba(27,25,22,.04),0 12px 30px -20px rgba(27,25,22,.4);
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(1100px 480px at 88% -8%,rgba(31,79,143,.10),transparent 62%),
+    radial-gradient(900px 420px at -8% 4%,rgba(23,99,58,.06),transparent 58%);
+  color:var(--ink);
+  font:15.5px/1.55 var(--sans);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+::selection{background:#cfdff2;color:var(--ink)}
+a{color:var(--accent-dark)}
+button{font:inherit}
+code{font-family:var(--mono);font-size:.92em;background:#efe9dd;padding:1px 5px;border-radius:4px}
+h1,h2,h3,h4,p{margin-top:0}
+.skip-link{
+  position:absolute;left:12px;top:-48px;z-index:100;background:var(--ink);color:var(--paper);
+  padding:9px 13px;border-radius:8px;text-decoration:none;font-weight:600;font-size:13px;
+}
+.skip-link:focus{top:12px}
+.page{max-width:1140px;margin:0 auto;padding:22px 24px 56px}
+
+/* Masthead */
+.masthead{
+  display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;
+  padding-bottom:16px;border-bottom:1px solid var(--line-strong);
+}
+.mast-left{display:flex;align-items:center;gap:12px;min-width:0}
+.mark{
+  width:40px;height:40px;flex:0 0 40px;border-radius:11px;background:var(--ink);color:#f6f0e3;
+  display:grid;place-items:center;font:italic 700 19px/1 var(--serif);
+  box-shadow:0 1px 0 rgba(255,255,255,.16) inset,0 8px 18px -10px rgba(27,25,22,.55);
+}
+.brand-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.brand{font:700 12.5px/1.2 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--ink)}
+.chip{
+  font:700 10px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  background:var(--paper-2);border:1px solid var(--line);padding:2px 6px;border-radius:999px;white-space:nowrap;
+}
+.chip-mode{color:var(--accent-dark);background:var(--accent-bg);border-color:var(--accent-line)}
+.chip-mode.static{color:var(--warn);background:var(--warn-bg);border-color:var(--warn-line)}
+.tagline{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
+.mast-right{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-width:0;max-width:100%}
+.store-path{display:flex;align-items:center;gap:7px;min-width:0;max-width:420px;font-size:12px;color:var(--muted)}
+.store-label{font:700 10px/1 var(--mono);letter-spacing:.1em;color:var(--faint,#8a8174)}
+.store-path code{
+  background:none;padding:0;font:11.5px/1.5 var(--mono);color:var(--ink-2);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:330px;
+}
+.top-link{font:600 12.5px/1 var(--sans);color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--line-strong);padding-bottom:2px;white-space:nowrap}
+.top-link:hover{color:var(--accent-dark);border-color:var(--accent)}
+
+/* Banner + alerts */
+.banner{
+  display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:14px 0 0;
+  background:var(--warn-bg);border:1px solid var(--warn-line);color:#5e4000;
+  border-radius:10px;padding:10px 14px;font-size:13px;line-height:1.5;
+}
+.banner code{background:rgba(122,82,0,.1);color:#5e4000}
+.stack{display:flex;flex-direction:column;gap:16px}
+.alert{border:1px solid;border-radius:10px;padding:11px 13px;font-size:13px;margin:0 0 12px}
+.stack > .alert{margin:0}
+.alert-title{font:700 10.5px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px}
+.alert-body{font:12.5px/1.6 var(--mono);white-space:pre-wrap;word-break:break-word;margin:0}
+.alert.fail{background:var(--fail-bg);border-color:var(--fail-line);color:var(--fail)}
+.alert.warn{background:var(--warn-bg);border-color:var(--warn-line);color:#6b4700}
+.alert.info{background:var(--accent-bg);border-color:var(--accent-line);color:var(--accent-dark)}
+.alert-actions{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+#fatal-errors{margin:0 0 16px}
+
+/* Hero */
+.hero{
+  display:grid;grid-template-columns:minmax(0,1.12fr) minmax(330px,.88fr);
+  gap:34px;align-items:center;padding:38px 0 30px;
+}
+.eyebrow{
+  display:flex;align-items:center;gap:8px;margin:0 0 14px;
+  font:700 11px/1.2 var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--muted);
+}
+.eyebrow-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(31,79,143,.14)}
+h1{font:600 clamp(34px,4.4vw,50px)/1.05 var(--serif);letter-spacing:-.022em;margin:0 0 16px;max-width:15ch}
+h1 em{font-style:italic;color:var(--accent-dark)}
+.lede{font-size:16px;line-height:1.62;color:var(--ink-2);max-width:57ch;margin:0 0 18px}
+.hero-facts{display:flex;flex-wrap:wrap;gap:7px;margin:0;padding:0;list-style:none}
+.hero-facts li{
+  font:600 10.5px/1.4 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);
+  background:var(--paper-2);border:1px solid var(--line);border-radius:999px;padding:4px 9px;
+}
+
+/* Run panel */
+.run-panel{
+  position:relative;background:var(--paper);border:1px solid var(--line);border-radius:16px;
+  padding:20px 20px 17px;box-shadow:var(--shadow);overflow:hidden;
+}
+.run-panel::before{
+  content:"";position:absolute;inset:0 0 auto 0;height:4px;
+  background:linear-gradient(90deg,var(--accent) 0%,#4f7fb9 48%,#a9c0dc 100%);
+}
+.run-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:2px}
+.label{font:700 10.5px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.verdict{
+  font:700 10.5px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;
+  padding:5px 9px;border-radius:999px;background:var(--bg-soft);color:var(--ink-2);white-space:nowrap;
+}
+.verdict.pass{background:var(--pass-bg);color:var(--pass)}
+.verdict.fail{background:var(--fail-bg);color:var(--fail)}
+.run-stats{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  padding:13px 0 12px;margin:12px 0 11px;
+}
+.run-stats > div{padding:0 12px;min-width:0}
+.run-stats > div:first-child{padding-left:0}
+.run-stats > div + div{border-left:1px solid var(--line)}
+.run-stats strong{display:block;font:600 27px/1.08 var(--serif);letter-spacing:-.01em;margin-bottom:4px}
+.run-stats span{font:700 10px/1.3 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.run-meta{margin:0 0 13px;font:11.5px/1.55 var(--mono);color:var(--muted);word-break:break-word}
+.switch{display:flex;align-items:flex-start;gap:10px;cursor:pointer;user-select:none}
+.switch input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.switch-track{
+  position:relative;flex:0 0 34px;width:34px;height:20px;border-radius:999px;background:var(--line-strong);
+  margin-top:2px;transition:background .16s ease;
+}
+.switch-thumb{
+  position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:var(--paper);
+  box-shadow:0 1px 3px rgba(0,0,0,.28);transition:transform .16s ease;
+}
+.switch input:checked + .switch-track{background:var(--accent)}
+.switch input:checked + .switch-track .switch-thumb{transform:translateX(14px)}
+.switch input:focus-visible + .switch-track{outline:2px solid var(--accent);outline-offset:2px}
+.switch input:disabled + .switch-track{opacity:.5}
+.switch-copy strong{display:block;font-size:13px;line-height:1.35;color:var(--ink)}
+.switch-copy small{display:block;font-size:11.5px;line-height:1.45;color:var(--muted);margin-top:1px}
+.run-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.run-foot{display:flex;align-items:center;gap:6px;margin:12px 0 0;font:10.8px/1.45 var(--mono);color:var(--muted)}
+.live-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:var(--pass);box-shadow:0 0 0 3px rgba(23,99,58,.12)}
+.live-dot.static{background:#b5892c;box-shadow:0 0 0 3px rgba(181,137,44,.16)}
+.live-dot.offline{background:var(--fail);box-shadow:0 0 0 3px rgba(159,29,29,.14)}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:10px 14px;border-radius:9px;border:1px solid transparent;cursor:pointer;
+  font:600 13.5px/1.15 var(--sans);text-decoration:none;white-space:nowrap;
+  transition:background .15s ease,border-color .15s ease,color .15s ease,transform .06s ease;
+}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn-primary{
+  background:var(--accent);border-color:var(--accent-dark);color:#fff;
+  box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 7px 16px -10px rgba(23,61,112,.7);
+  flex:1 1 140px;
+}
+.btn-primary:hover:not(:disabled){background:var(--accent-dark)}
+.btn-primary:disabled{background:#b7afa1;border-color:#b7afa1;box-shadow:none;cursor:not-allowed;color:#fbf8f2}
+.btn-ghost{background:var(--paper);border-color:var(--line-strong);color:var(--ink-2)}
+.btn-ghost:hover{border-color:var(--ink);color:var(--ink)}
+.btn-ghost:disabled,.btn-ghost:disabled:hover{opacity:.48;cursor:not-allowed;border-color:var(--line);color:var(--muted)}
+.btn-ghost.is-disabled{opacity:.45;pointer-events:none}
+.btn-small{padding:7px 10px;font-size:12px;border-radius:8px}
+.btn-spinner{
+  width:13px;height:13px;border-radius:50%;border:2px solid rgba(255,255,255,.45);
+  border-top-color:#fff;display:none;flex:0 0 13px;animation:spin .8s linear infinite;
+}
+.is-busy .btn-spinner{display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Tabs + panels */
+.tabs{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;
+  margin:6px -24px 24px;padding:0 24px;overflow-x:auto;
+  background:rgba(242,238,229,.93);border-bottom:1px solid var(--line-strong);
+  backdrop-filter:blur(8px);
+}
+.tab{
+  appearance:none;background:none;border:none;border-bottom:2px solid transparent;
+  padding:13px 12px 11px;margin-bottom:-1px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:7px;white-space:nowrap;
+  font:600 13px/1.2 var(--sans);color:var(--muted);
+}
+.tab:hover{color:var(--ink)}
+.tab.is-active{color:var(--ink);border-bottom-color:var(--accent)}
+.tab-count{
+  font:700 10px/1.3 var(--mono);background:#e6dfd1;color:var(--ink-2);
+  padding:2px 6px;border-radius:999px;min-width:20px;text-align:center;
+}
+.tab.is-active .tab-count{background:var(--accent-bg);color:var(--accent-dark)}
+.panel{min-height:280px}
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin:0 0 14px}
+.section-head.compact{margin-top:28px}
+h2{font:600 27px/1.15 var(--serif);letter-spacing:-.01em;margin:0}
+.section-sub{margin:-5px 0 16px;font:12px/1.55 var(--mono);color:var(--muted)}
+.section-actions{display:flex;align-items:center;gap:12px;font:600 12px/1 var(--sans);flex-shrink:0}
+.text-link{color:var(--accent-dark);text-decoration:none;border-bottom:1px solid var(--accent-line);padding-bottom:2px;font:600 12px/1.4 var(--sans)}
+.text-link:hover{border-color:var(--accent)}
+.text-link.is-disabled{opacity:.45;pointer-events:none}
+
+/* Summary */
+.summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 26px}
+.stat-card{
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  padding:15px 16px 14px;box-shadow:var(--shadow);min-width:0;
+}
+.stat-label{font:700 10.5px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.stat-value{display:block;font:600 34px/1.05 var(--serif);letter-spacing:-.015em;margin:0 0 6px}
+.stat-value small{font:500 18px/1 var(--serif);color:var(--muted)}
+.stat-sub{margin:0;font-size:12px;line-height:1.45;color:var(--muted)}
+.stat-card.is-fail .stat-value{color:var(--fail)}
+.stat-card.is-warn .stat-value{color:var(--warn)}
+.stat-card.is-pass .stat-value{color:var(--pass)}
+
+/* Cards */
+.case-card,.file-card{
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:19px 21px;min-width:0;
+}
+.case-card{border-left:4px solid var(--pass)}
+.case-card.fail{border-left-color:var(--fail)}
+.case-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.case-title{min-width:0;flex:1 1 280px}
+.case-title h3,.file-title h3{font:600 22px/1.2 var(--serif);letter-spacing:-.01em;margin:0;word-break:break-word}
+.case-desc{margin:4px 0 0;font-size:13.5px;line-height:1.5;color:var(--muted);max-width:78ch}
+.case-head-right{display:flex;align-items:center;gap:9px;flex-shrink:0}
+.case-duration{font:11.5px/1 var(--mono);color:var(--muted)}
+.pill{
+  display:inline-flex;align-items:center;font:700 10.5px/1.3 var(--mono);
+  letter-spacing:.08em;text-transform:uppercase;padding:5px 9px;border-radius:999px;white-space:nowrap;
+}
+.pill.pass{background:var(--pass-bg);color:var(--pass)}
+.pill.fail{background:var(--fail-bg);color:var(--fail)}
+.pill.neutral{background:var(--bg-soft);color:var(--ink-2)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.fact{
+  font:11.5px/1.4 var(--mono);color:var(--ink-2);background:var(--paper-2);
+  border:1px solid var(--line);border-radius:6px;padding:3px 8px;white-space:nowrap;
+}
+.fact strong{font-weight:700;color:var(--ink)}
+.alert ul{margin:5px 0 0;padding-left:18px;font:12.5px/1.55 var(--sans)}
+.alert li{margin:2px 0}
+.alert ul + .alert-body{margin-top:6px}
+.assertions-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--paper);margin:12px 0 0}
+.assertions{width:100%;border-collapse:collapse;font-size:13px;min-width:540px}
+.assertions th{
+  text-align:left;font:700 10px/1.3 var(--mono);letter-spacing:.09em;text-transform:uppercase;
+  color:var(--muted);background:var(--paper-2);padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap;
+}
+.assertions td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.assertions tbody tr:last-child td{border-bottom:none}
+.status-tag{
+  display:inline-block;font:700 10px/1.4 var(--mono);letter-spacing:.06em;
+  padding:2px 6px;border-radius:5px;white-space:nowrap;
+}
+.status-tag.pass{color:var(--pass);background:var(--pass-bg)}
+.status-tag.fail{color:var(--fail);background:var(--fail-bg)}
+.assert-type{font:600 12px/1.5 var(--mono);color:var(--accent-dark);white-space:nowrap}
+.assert-msg{line-height:1.5;word-break:break-word}
+.case-detail-grid{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:12px;margin-top:12px}
+.detail-box{background:var(--paper-2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.detail-label{font:700 10px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.detail-empty{margin:0;font-size:12.5px;color:var(--muted);font-style:italic}
+.tool-list{margin:0;padding-left:20px;font-size:12.5px;line-height:1.55}
+.tool-list li{margin:0 0 6px;word-break:break-word}
+.tool-list li:last-child{margin-bottom:0}
+.tool-name{font:700 12.5px/1.5 var(--mono);color:var(--ink)}
+.tool-args{display:block;font:12px/1.5 var(--mono);color:var(--muted);word-break:break-all}
+.output-block{
+  margin:0;font:12.5px/1.62 var(--mono);color:var(--ink-2);
+  white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto;
+}
+.code-block{
+  margin:10px 0 0;background:#1e1c19;color:#f2ece0;border-radius:10px;padding:12px 14px;
+  font:12px/1.62 var(--mono);overflow-x:auto;white-space:pre;tab-size:2;
+}
+.code-block code{background:none;padding:0;color:inherit;font-size:inherit}
+
+/* Empty and loading states */
+.empty-actions{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.empty-actions .btn{flex:0 0 auto}
+.banner-copy{line-height:1.6;min-width:0}
+.empty{
+  background:var(--paper);border:1px dashed var(--line-strong);border-radius:14px;
+  padding:34px 24px;text-align:center;
+}
+.empty-mark{
+  width:44px;height:44px;margin:0 auto 12px;border-radius:12px;background:var(--bg-soft);
+  border:1px solid var(--line);display:grid;place-items:center;
+  font:700 14px/1 var(--mono);color:var(--muted);
+}
+.empty h3{font:600 22px/1.2 var(--serif);margin:0 0 6px}
+.empty p{color:var(--muted);margin:0 auto 14px;max-width:54ch;font-size:13.5px;line-height:1.55}
+.empty .code-block{text-align:left;max-width:560px;margin-left:auto;margin-right:auto}
+
+/* Tables */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--paper);box-shadow:var(--shadow)}
+.data-table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:520px}
+.data-table caption{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.data-table th{
+  text-align:left;font:700 10px/1.3 var(--mono);letter-spacing:.09em;text-transform:uppercase;
+  color:var(--muted);background:var(--paper-2);padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap;
+}
+.data-table td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.data-table tbody tr:last-child td{border-bottom:none}
+.data-table .mono{font-family:var(--mono);font-size:11.5px;color:var(--ink-2);word-break:break-all}
+
+/* Case and trace browser */
+.file-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.file-title{min-width:0;flex:1 1 260px}
+.file-sub{margin:4px 0 0;font:11.5px/1.5 var(--mono);color:var(--muted);word-break:break-word}
+.file-desc{margin:8px 0 0;font-size:13.5px;line-height:1.55;color:var(--ink-2);max-width:80ch}
+.tag-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.tag{
+  font:700 10px/1.4 var(--mono);letter-spacing:.04em;color:var(--accent-dark);
+  background:var(--accent-bg);border:1px solid var(--accent-line);padding:2px 7px;border-radius:999px;
+}
+.meta-row{display:flex;flex-wrap:wrap;gap:6px;margin:11px 0 0}
+.meta-chip{
+  font:11.5px/1.4 var(--mono);color:var(--ink-2);background:var(--paper-2);
+  border:1px solid var(--line);border-radius:6px;padding:3px 8px;
+}
+.field-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.field{margin-top:12px}
+.field-label{font:700 10px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.text-block{
+  margin:0;background:var(--paper-2);border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;font:12.5px/1.6 var(--mono);color:var(--ink-2);
+  white-space:pre-wrap;word-break:break-word;max-height:240px;overflow:auto;
+}
+.trace-card .trace-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:12px;margin-top:12px}
+.trace-actions{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.trace-note{font:11.5px/1.5 var(--mono);color:var(--muted)}
+.trace-events{
+  display:flex;flex-direction:column;gap:8px;margin-top:12px;padding-top:12px;
+  border-top:1px dashed var(--line);max-height:480px;overflow:auto;
+}
+.event{background:var(--paper-2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0}
+.event-head{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-bottom:6px;font:11px/1.4 var(--mono);color:var(--muted)}
+.event-kind{font:700 10px/1.4 var(--mono);letter-spacing:.06em;padding:2px 6px;border-radius:4px;background:var(--bg-soft);color:var(--ink-2)}
+.event-kind.llm{background:var(--accent-bg);color:var(--accent-dark)}
+.event-kind.tool{background:var(--pass-bg);color:var(--pass)}
+.event-line{margin:4px 0 0;font:12px/1.55 var(--mono);color:var(--ink-2);white-space:pre-wrap;word-break:break-word}
+.event-tag{font-weight:700;color:var(--muted)}
+.status-chip{
+  display:inline-flex;align-items:center;gap:5px;font:700 10.5px/1.3 var(--mono);
+  letter-spacing:.07em;text-transform:uppercase;padding:4px 8px;border-radius:999px;white-space:nowrap;
+}
+.status-chip.ok{background:var(--pass-bg);color:var(--pass)}
+.status-chip.error{background:var(--fail-bg);color:var(--fail)}
+.status-chip.other{background:var(--bg-soft);color:var(--ink-2)}
+
+/* Guide */
+.guide-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 16px}
+.guide-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:16px 17px;box-shadow:var(--shadow);min-width:0}
+.step-no{display:block;font:700 10.5px/1.3 var(--mono);letter-spacing:.1em;color:var(--accent-dark);margin:0 0 8px}
+.guide-card h3{font:600 20px/1.2 var(--serif);margin:0 0 6px}
+.guide-card p{font-size:13px;line-height:1.55;color:var(--muted);margin:0 0 10px}
+.guide-card .code-block{font-size:11.5px;margin-top:12px}
+.boundary-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 16px}
+.boundary{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.boundary h3{font:600 19px/1.25 var(--serif);margin:0 0 8px}
+.boundary ul{margin:0;padding-left:18px;font-size:13px;line-height:1.6;color:var(--ink-2)}
+.boundary li{margin:4px 0}
+.guide-links{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.guide-note{font-size:12.5px;color:var(--muted);line-height:1.5}
+
+/* Guided workflow */
+.workflow{
+  background:var(--paper);border:1px solid var(--line);border-radius:16px;
+  padding:18px 20px 19px;box-shadow:var(--shadow);margin:0 0 24px;
+}
+.workflow-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.workflow-head h2{font-size:24px;line-height:1.15}
+.workflow-head .label{margin-bottom:4px}
+.workflow-head-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.workflow-note{margin:0;font:12px/1.5 var(--mono);color:var(--muted);max-width:52ch}
+.workflow-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.workflow-step{
+  display:flex;gap:11px;align-items:flex-start;padding:14px;border-radius:12px;
+  background:var(--paper-2);border:1px solid var(--line);min-width:0;
+}
+.workflow-step.is-done{border-color:var(--pass-line);background:#f4faf5}
+.workflow-step .step-no{flex:0 0 auto;margin:0;padding-top:4px}
+.workflow-step h3{font:600 18px/1.25 var(--serif);margin:0 0 5px}
+.workflow-step p{margin:0 0 11px;font-size:12.5px;line-height:1.55;color:var(--muted)}
+.step-body{display:flex;flex-direction:column;min-width:0;flex:1}
+.step-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto}
+.step-state{font:700 10px/1.4 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.step-state.is-ok{color:var(--pass)}
+.step-state.is-warn{color:var(--warn)}
+
+/* Trace upload + forms */
+.upload-card{margin:0 0 18px}
+.upload-drop{
+  display:flex;align-items:center;gap:14px;background:var(--paper);
+  border:1.5px dashed var(--line-strong);border-radius:14px;padding:17px 20px;
+  cursor:pointer;transition:border-color .15s ease,background .15s ease;
+  box-shadow:var(--shadow);
+}
+.upload-drop:hover{border-color:var(--accent);background:var(--paper-2)}
+.upload-drop:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.upload-drop.is-drag{border-color:var(--accent);background:var(--accent-bg)}
+.upload-drop.is-disabled,.upload-drop.is-disabled:hover{opacity:.62;cursor:not-allowed;border-style:solid;border-color:var(--line-strong);background:var(--paper);box-shadow:none}
+#case-builder{scroll-margin-top:64px}
+.upload-icon{
+  flex:0 0 38px;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;
+  background:var(--accent-bg);color:var(--accent-dark);font:700 18px/1 var(--mono);
+}
+.upload-copy{min-width:0}
+.upload-copy strong{display:block;font-size:14px;line-height:1.35;margin-bottom:2px}
+.upload-copy span{display:block;font-size:12px;line-height:1.5;color:var(--muted)}
+.upload-status{margin:8px 2px 0;font:12px/1.5 var(--mono);color:var(--muted);word-break:break-word}
+.upload-status.is-ok{color:var(--pass)}
+.upload-status.is-error{color:var(--fail)}
+
+.tool-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:14px;margin:0 0 6px;align-items:start}
+.form-card{
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:18px 19px;min-width:0;
+}
+.form-title{font:600 21px/1.2 var(--serif);letter-spacing:-.01em;margin:0 0 6px}
+.form-sub{margin:0 0 14px;font-size:12.5px;line-height:1.55;color:var(--muted)}
+.form-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.form-field{display:block;margin:0 0 11px;min-width:0}
+.form-field .field-label{display:block;margin-bottom:5px}
+.field-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:5px}
+.field-head .field-label{margin:0}
+.form-card input[type="text"],.form-card select,.form-card textarea{
+  width:100%;background:var(--paper-2);border:1px solid var(--line-strong);border-radius:8px;
+  padding:8px 10px;color:var(--ink);font:13px/1.5 var(--sans);min-width:0;
+}
+.form-card textarea{font-family:var(--mono);font-size:12px;line-height:1.55;resize:vertical}
+.form-card input[type="text"]:focus,.form-card select:focus,.form-card textarea:focus{
+  outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent);background:var(--paper);
+}
+.form-card input:disabled,.form-card select:disabled,.form-card textarea:disabled{opacity:.62;cursor:not-allowed}
+.form-card input::placeholder,.form-card textarea::placeholder{color:#8f8678}
+.field-hint{margin:6px 0 0;font-size:11.5px;line-height:1.5;color:var(--muted)}
+.field-hint.is-warn{color:var(--warn)}
+.field-hint.is-ok{color:var(--pass)}
+.form-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:6px}
+.form-actions .btn{flex:0 0 auto}
+.form-msg{margin:0 0 11px}
+.form-msg .alert-actions{margin-top:8px}
+.check-inline{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);cursor:pointer}
+.check-inline input{accent-color:var(--accent);width:14px;height:14px;margin:0}
+.link-btn{
+  appearance:none;background:none;border:none;padding:0;cursor:pointer;
+  font:600 11.5px/1.4 var(--sans);color:var(--accent-dark);text-decoration:underline;text-underline-offset:2px;
+}
+.link-btn:hover{color:var(--accent)}
+.link-btn:disabled{opacity:.5;cursor:not-allowed;text-decoration:none}
+.agent-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.agent-chips .meta-chip{word-break:break-all}
+.agent-chips .detail-empty{margin:0}
+.list-head{margin-top:26px}
+.list-title{font:600 22px/1.2 var(--serif);letter-spacing:-.01em;margin:0}
+
+/* Footer + toast */
+.footer{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  border-top:1px solid var(--line);margin-top:38px;padding-top:16px;color:var(--muted);font-size:12px;
+}
+.footer-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.footer code{background:none;padding:0;font-size:11.5px;color:var(--ink-2)}
+.footer a{color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--line-strong)}
+.footer a:hover{color:var(--accent-dark);border-color:var(--accent)}
+.toast{
+  position:fixed;left:50%;bottom:22px;z-index:60;max-width:min(92vw,520px);
+  transform:translate(-50%,12px);opacity:0;pointer-events:none;
+  background:var(--ink);color:#fbf7ef;padding:10px 16px;border-radius:10px;
+  font:600 13px/1.4 var(--sans);text-align:center;
+  box-shadow:0 14px 34px -12px rgba(0,0,0,.55);
+  transition:opacity .18s ease,transform .18s ease;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.pass{background:#124d2d}
+.toast.fail{background:#7f1717}
+
+/* Responsive */
+@media (max-width:960px){
+  .hero{grid-template-columns:1fr;gap:24px;padding:30px 0 24px}
+  h1{max-width:18ch}
+  .guide-grid{grid-template-columns:1fr}
+  .summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .workflow-steps{grid-template-columns:1fr}
+  .tool-grid{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .case-detail-grid,.field-grid,.trace-card .trace-grid,.boundary-grid{grid-template-columns:1fr}
+  .section-head{align-items:flex-start;flex-direction:column;gap:8px}
+  .section-actions{align-self:flex-start}
+  .store-path code{max-width:220px}
+  .workflow-head{align-items:flex-start;flex-direction:column;gap:8px}
+  .workflow-head-right{justify-content:flex-start}
+}
+@media (max-width:640px){
+  .page{padding:16px 14px 44px}
+  .tabs{margin:6px -14px 20px;padding:0 14px}
+  .mast-right{width:100%;justify-content:space-between}
+  h1{font-size:34px}
+  .lede{font-size:15px}
+  h2{font-size:24px}
+  .case-card,.file-card,.guide-card,.boundary,.form-card,.workflow{padding:16px}
+  .summary-grid{gap:9px}
+  .stat-card{padding:13px 13px 12px}
+  .stat-value{font-size:29px}
+  .run-actions .btn-primary{flex-basis:100%}
+  .run-actions .btn-ghost{flex:1 1 auto}
+  .empty{padding:26px 16px}
+  .form-row{grid-template-columns:1fr}
+  .form-card input[type="text"],.form-card select,.form-card textarea{font-size:16px}
+  .upload-drop{padding:14px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{
+    transition-duration:.01ms!important;animation-duration:.01ms!important;
+    animation-iteration-count:1!important;scroll-behavior:auto!important;
+  }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="page">
+
+  <header class="masthead">
+    <div class="mast-left">
+      <div class="mark" aria-hidden="true">ar</div>
+      <div>
+        <div class="brand-row">
+          <span class="brand">agent-regress</span>
+          <span class="chip" id="version-chip">v0.1.0</span>
+          <span class="chip chip-mode" id="mode-chip">LOADING</span>
+        </div>
+        <p class="tagline">Deterministic regression tests for tool-using agents</p>
+      </div>
+    </div>
+    <div class="mast-right">
+      <span class="store-path"><span class="store-label">STORE</span> <code id="store-path" title="Store directory">loading…</code></span>
+      <a class="top-link" href="README.md" target="_blank" rel="noopener">README ↗</a>
+    </div>
+  </header>
+
+  <div id="mode-banner" class="banner" hidden></div>
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> Local replay dashboard</p>
+      <h1 id="hero-title">Know what your agent does. <em>Before it ships.</em></h1>
+      <p class="lede">agent-regress freezes recorded model responses and tool results, then replays your agent against them. Assertions catch broken tool calls, runaway loops, bypassed guardrails, and leaked secrets — with no API keys and no real model calls.</p>
+      <ul class="hero-facts" aria-label="Highlights">
+        <li>Frozen LLM + tool replies</li>
+        <li>Python stdlib only</li>
+        <li>No npm · no build step</li>
+      </ul>
+    </div>
+
+    <aside class="run-panel" aria-label="Replay controls">
+      <div class="run-head">
+        <span class="label">Latest replay</span>
+        <span class="verdict" id="verdict-pill">NO RUN YET</span>
+      </div>
+      <div class="run-stats" aria-label="Latest run summary">
+        <div><strong id="run-passed">—</strong><span>Passed</span></div>
+        <div><strong id="run-failed">—</strong><span>Failed</span></div>
+        <div><strong id="run-duration">—</strong><span>Duration</span></div>
+      </div>
+      <p class="run-meta" id="run-meta">Loading store…</p>
+      <label class="switch" for="strict-toggle">
+        <input type="checkbox" id="strict-toggle">
+        <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+        <span class="switch-copy">
+          <strong>Strict mode</strong>
+          <small>Fail the run when prompts or tool calls drift from the recording</small>
+        </span>
+      </label>
+      <div class="run-actions">
+        <button class="btn btn-primary" id="run-button" type="button" disabled>
+          <span class="btn-spinner" aria-hidden="true"></span>
+          <span id="run-button-label">Run replays</span>
+        </button>
+        <a class="btn btn-ghost" id="html-report-link" href="#" target="_blank" rel="noopener" aria-disabled="true" tabindex="-1">HTML report <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="run-foot"><span class="live-dot static" id="connection-dot" aria-hidden="true"></span><span id="run-hint">Loading local store…</span></p>
+    </aside>
+  </section>
+
+  <section class="workflow" aria-labelledby="workflow-title">
+    <div class="workflow-head">
+      <div>
+        <p class="label">Simple workflow</p>
+        <h2 id="workflow-title">Upload → create a case → run</h2>
+      </div>
+      <div class="workflow-head-right">
+        <p class="workflow-note" id="workflow-note">Loading local store…</p>
+        <button class="btn btn-ghost btn-small" id="demo-load-button" type="button" hidden>Load demo data</button>
+      </div>
+    </div>
+    <ol class="workflow-steps">
+      <li class="workflow-step" id="workflow-step-upload">
+        <span class="step-no">01</span>
+        <div class="step-body">
+          <h3>Upload a trace</h3>
+          <p>Add a JSON trace recorded by <code>RecordingSession</code>. It is saved on this machine; nothing is sent anywhere.</p>
+          <div class="step-actions">
+            <input type="file" id="flow-trace-input" accept=".json,application/json" hidden>
+            <button class="btn btn-ghost btn-small" id="flow-upload-button" type="button" disabled>Upload trace JSON</button>
+            <span class="step-state" id="workflow-step-upload-state">Loading…</span>
+          </div>
+        </div>
+      </li>
+      <li class="workflow-step" id="workflow-step-case">
+        <span class="step-no">02</span>
+        <div class="step-body">
+          <h3>Create a case</h3>
+          <p>Pick the trace, check the suggested assertions, and save it as a replay case.</p>
+          <div class="step-actions">
+            <button class="btn btn-ghost btn-small" id="flow-case-button" type="button" disabled>Create case</button>
+            <span class="step-state" id="workflow-step-case-state">Loading…</span>
+          </div>
+        </div>
+      </li>
+      <li class="workflow-step" id="workflow-step-run">
+        <span class="step-no">03</span>
+        <div class="step-body">
+          <h3>Run replays</h3>
+          <p>Replay every case with frozen responses — no API keys. Results appear under Results.</p>
+          <div class="step-actions">
+            <button class="btn btn-ghost btn-small" id="flow-run-button" type="button" disabled>Run replays</button>
+            <span class="step-state" id="workflow-step-run-state">Loading…</span>
+          </div>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <div id="fatal-errors" class="stack" aria-live="polite"></div>
+
+  <nav class="tabs" role="tablist" aria-label="Dashboard sections">
+    <button class="tab is-active" id="tab-results" role="tab" aria-selected="true" aria-controls="panel-results" data-tab="results" type="button">Results <span class="tab-count" id="count-results">0</span></button>
+    <button class="tab" id="tab-cases" role="tab" aria-selected="false" aria-controls="panel-cases" data-tab="cases" tabindex="-1" type="button">Cases <span class="tab-count" id="count-cases">0</span></button>
+    <button class="tab" id="tab-traces" role="tab" aria-selected="false" aria-controls="panel-traces" data-tab="traces" tabindex="-1" type="button">Traces <span class="tab-count" id="count-traces">0</span></button>
+    <button class="tab" id="tab-guide" role="tab" aria-selected="false" aria-controls="panel-guide" data-tab="guide" tabindex="-1" type="button">Guide</button>
+  </nav>
+
+  <main id="main" tabindex="-1">
+    <section class="panel" id="panel-results" role="tabpanel" aria-labelledby="tab-results">
+      <div class="section-head">
+        <div>
+          <p class="label">Replay report</p>
+          <h2>Case results</h2>
+        </div>
+        <div class="section-actions">
+          <a class="text-link is-disabled" id="json-report-link" href="#" target="_blank" rel="noopener" aria-disabled="true" tabindex="-1">JSON report ↗</a>
+        </div>
+      </div>
+      <p class="section-sub" id="report-sub">No run recorded yet.</p>
+      <div class="summary-grid" id="summary-grid" aria-label="Latest run summary"></div>
+      <div id="case-results" class="stack"></div>
+      <div id="run-history-wrap" hidden>
+        <div class="section-head compact">
+          <div>
+            <p class="label">History</p>
+            <h2>Recent runs</h2>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="run-history-table">
+            <caption>Recent replay runs in this store</caption>
+            <thead>
+              <tr><th scope="col">Run</th><th scope="col">Started</th><th scope="col">Strict</th><th scope="col">Passed</th><th scope="col">Failed</th></tr>
+            </thead>
+            <tbody id="run-history-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-cases" role="tabpanel" aria-labelledby="tab-cases" hidden>
+      <div class="section-head">
+        <div>
+          <p class="label">Step 2</p>
+          <h2>Create a replay case</h2>
+        </div>
+      </div>
+      <p class="section-sub" id="cases-intro">A case freezes one trace's input, LLM responses, and tool results, plus the assertions the replay must satisfy. It is saved as plain JSON under <code>.agent-regress/cases/</code>.</p>
+
+      <div class="tool-grid">
+        <article class="form-card" id="case-builder">
+          <h3 class="form-title">From trace to case</h3>
+          <p class="form-sub">Choose a stored trace. Leave assertions empty to only check that the replay completes, or review the suggested ones before saving.</p>
+          <form id="case-form" novalidate>
+            <div class="form-row">
+              <label class="form-field">
+                <span class="field-label">Trace</span>
+                <select id="case-trace" name="trace_id" disabled>
+                  <option value="">Loading traces…</option>
+                </select>
+              </label>
+              <label class="form-field">
+                <span class="field-label">Case name (lowercase slug)</span>
+                <input id="case-name" name="name" type="text" maxlength="64" placeholder="damaged_order_refund" autocomplete="off" spellcheck="false" disabled>
+              </label>
+            </div>
+            <label class="form-field">
+              <span class="field-label">Description (optional)</span>
+              <input id="case-description" name="description" type="text" maxlength="240" placeholder="What behavior should this case protect?" disabled>
+            </label>
+            <label class="form-field">
+              <span class="field-label">Tags (optional, comma separated)</span>
+              <input id="case-tags" name="tags" type="text" placeholder="refund, no-secret-leak" autocomplete="off" disabled>
+            </label>
+            <div class="form-field">
+              <div class="field-head">
+                <label class="field-label" for="case-assertions">Assertions (JSON list)</label>
+                <button class="link-btn" id="suggest-assertions" type="button" disabled>Fill suggested assertions</button>
+              </div>
+              <textarea id="case-assertions" name="assertions" rows="7" spellcheck="false" placeholder='[{"type": "tool_called", "name": "lookup_order", "min": 1}]' disabled></textarea>
+              <p class="field-hint">Types: tool_called, tool_not_called, tool_arg_schema, max_steps, max_tool_calls, no_secret_leak, final_contains.</p>
+            </div>
+            <div class="alert fail form-msg" id="case-form-error" role="alert" hidden></div>
+            <div class="alert info form-msg" id="case-success" role="status" hidden></div>
+            <div class="form-actions">
+              <button class="btn btn-primary btn-small" id="case-submit" type="submit" disabled>
+                <span class="btn-spinner" aria-hidden="true"></span>
+                <span id="case-submit-label">Create case</span>
+              </button>
+              <label class="check-inline"><input type="checkbox" id="case-overwrite" disabled> Overwrite if the case name exists</label>
+            </div>
+          </form>
+        </article>
+
+        <article class="form-card" id="agent-setup">
+          <h3 class="form-title">Agent setup</h3>
+          <p class="form-sub">Replays import the Python factory for each agent. Use <code>module.path:factory</code> relative to the folder where the dashboard was started. No code is uploaded.</p>
+          <div class="agent-chips" id="agent-list"></div>
+          <p class="field-hint" id="agent-hint">Add the agent name from your trace and its factory path.</p>
+          <form id="agent-form" novalidate>
+            <label class="form-field">
+              <span class="field-label">Agent name (as recorded in the trace)</span>
+              <input id="agent-name" name="agent" type="text" maxlength="128" placeholder="support" autocomplete="off" spellcheck="false" disabled>
+            </label>
+            <label class="form-field">
+              <span class="field-label">Factory path</span>
+              <input id="agent-factory" name="factory" type="text" placeholder="examples.support_agent:build_agent" autocomplete="off" spellcheck="false" disabled>
+            </label>
+            <div class="alert fail form-msg" id="agent-form-error" role="alert" hidden></div>
+            <div class="form-actions">
+              <button class="btn btn-ghost btn-small" id="agent-submit" type="submit" disabled>Save agent mapping</button>
+            </div>
+          </form>
+        </article>
+      </div>
+
+      <div class="section-head compact list-head">
+        <div>
+          <p class="label">Saved</p>
+          <h3 class="list-title">Your replay cases</h3>
+        </div>
+      </div>
+      <p class="section-sub" id="cases-sub">Frozen inputs, model script, tool script, and assertions.</p>
+      <div id="case-list" class="stack"></div>
+    </section>
+
+    <section class="panel" id="panel-traces" role="tabpanel" aria-labelledby="tab-traces" hidden>
+      <div class="section-head">
+        <div>
+          <p class="label">Step 1</p>
+          <h2>Recorded traces</h2>
+        </div>
+      </div>
+      <p class="section-sub" id="traces-sub">Upload trace JSON here, then review it before turning it into a case.</p>
+
+      <div class="upload-card">
+        <input type="file" id="trace-file-input" accept=".json,application/json" hidden>
+        <div class="upload-drop is-disabled" id="trace-dropzone" role="button" tabindex="0" aria-label="Upload a trace JSON file">
+          <div class="upload-icon" aria-hidden="true">↑</div>
+          <div class="upload-copy">
+            <strong id="trace-dropzone-title">Upload a trace JSON file</strong>
+            <span id="trace-dropzone-hint">Double-click start.bat to enable uploads.</span>
+          </div>
+        </div>
+        <p class="upload-status" id="trace-upload-status" role="status" aria-live="polite"></p>
+      </div>
+
+      <div id="trace-list" class="stack"></div>
+    </section>
+
+    <section class="panel" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+      <div class="section-head">
+        <div>
+          <p class="label">Workflow</p>
+          <h2>Record → promote → replay</h2>
+        </div>
+      </div>
+      <p class="section-sub">Record a trace in Python, then upload the JSON here. Every case and trace is saved as plain JSON under <code>.agent-regress/</code> so you can review and commit it; the CLI still works for everything too. Exploring first? On an empty store, click <strong>Load demo data</strong> above, then <strong>Run replays</strong>.</p>
+
+      <div class="guide-grid">
+        <article class="guide-card">
+          <span class="step-no">STEP 01 · RECORD</span>
+          <h3>Capture a real run</h3>
+          <p>Route model and tool calls through <code>RecordingSession</code>. It writes the trace to <code>.agent-regress/traces/&lt;trace_id&gt;.json</code>; upload that file under <strong>Traces</strong> (or copy it from another machine).</p>
+          <pre class="code-block"><code>from agent_regress import RecordingSession
+
+with RecordingSession(
+    agent="support",
+    model=my_model,
+    input_text="Order A1001 arrived damaged.",
+    name="damaged_order_refund",
+) as session:
+    output = my_agent.run(user_input, session)
+    session.set_output(output)</code></pre>
+        </article>
+        <article class="guide-card">
+          <span class="step-no">STEP 02 · PROMOTE</span>
+          <h3>Turn it into a case</h3>
+          <p>Upload the trace JSON under <strong>Traces</strong>. Then open <strong>Cases</strong>, pick that trace, review the suggested assertions, and click <strong>Create case</strong>. The same thing from the CLI:</p>
+          <pre class="code-block"><code>agent-regress traces
+agent-regress show &lt;trace-id&gt;
+agent-regress promote &lt;trace-id&gt; \
+  --name damaged_order_refund \
+  --assertions assertions.json</code></pre>
+        </article>
+        <article class="guide-card">
+          <span class="step-no">STEP 03 · REPLAY</span>
+          <h3>Run it here or in CI</h3>
+          <p>Every agent used by a case needs a mapping under <strong>Cases → Agent setup</strong> (<code>module:factory</code>). Then press <strong>Run replays</strong>; turn on strict mode once cases were recorded from the current agent.</p>
+          <pre class="code-block"><code>agent-regress validate
+agent-regress run
+agent-regress run --strict
+agent-regress serve</code></pre>
+        </article>
+      </div>
+
+      <div class="boundary-grid">
+        <article class="boundary">
+          <h3>A passing replay means</h3>
+          <ul>
+            <li>Tool choices, argument schemas, step budgets, and forbidden calls still hold in the recorded scenarios.</li>
+            <li>Guards in <code>before_tool_call</code> and output filters still block what the assertions declare.</li>
+            <li>No declared canary or env secret reached an outbound LLM request, executed tool argument, final answer, or agent error.</li>
+            <li>In strict mode, the agent sent the same LLM requests and tool calls as the recording.</li>
+          </ul>
+        </article>
+        <article class="boundary">
+          <h3>It does not mean</h3>
+          <ul>
+            <li>Answer quality is good. There is no LLM judge or semantic scoring; run live-model evals separately for that.</li>
+            <li>New scenarios or changed providers are safe. Positional replay only covers what was recorded.</li>
+            <li>Agent code is sandboxed. Your factory and <code>run()</code> still execute; only session-routed calls are frozen.</li>
+            <li>Case files are safe to trust. Treat <code>.agent-regress/</code> as code and review traces before committing them.</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="guide-links">
+        <a class="btn btn-ghost" href="docs/sample-report.html" target="_blank" rel="noopener">Sample HTML report ↗</a>
+        <a class="btn btn-ghost" href="README.md" target="_blank" rel="noopener">Full README ↗</a>
+        <span class="guide-note"><code>start.bat</code> launches this dashboard locally. No Node.js, npm, or build step is involved.</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-left">
+      <span>agent-regress <span id="footer-version">v0.1.0</span></span>
+      <span aria-hidden="true">·</span>
+      <span>deterministic replay, not model-quality evaluation</span>
+    </div>
+    <div>
+      <a href="README.md" target="_blank" rel="noopener">README</a>
+      <span aria-hidden="true"> · </span>
+      <a href="LICENSE" target="_blank" rel="noopener">MIT License</a>
+    </div>
+  </footer>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // Kept split so the server's single placeholder replacement only touches the
+  // meta tag; a served page carries a real token and a static file does not.
+  const TOKEN_PLACEHOLDER = '__AGENT_REGRESS_' + 'TOKEN__';
+  const tokenMeta = document.querySelector('meta[name="agent-regress-token"]');
+  const liveToken = tokenMeta && tokenMeta.content ? tokenMeta.content.trim() : '';
+  const isLive = liveToken.length > 0 && liveToken !== TOKEN_PLACEHOLDER;
+
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+  const reduceMotion = Boolean(
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+
+  const TAB_NAMES = ['results', 'cases', 'traces', 'guide'];
+  const CASE_NAME_RE = /^[a-z0-9][a-z0-9_-]{0,63}$/;
+  const AGENT_FACTORY_RE = /^[A-Za-z_][\w.]*:[A-Za-z_][\w.]*$/;
+  const MAX_TRACE_FILE_BYTES = 1024 * 1024;
+
+  const app = {
+    live: isLive,
+    data: null,
+    loading: isLive,
+    loaded: !isLive,
+    offline: false,
+    busy: false,
+    error: null,
+    tab: 'results',
+    strict: readStrictPreference(),
+    traceCache: new Map(),
+    upload: { busy: false, status: '', tone: '' },
+    caseBusy: false,
+    agentBusy: false,
+    demoBusy: false,
+    autoCaseName: '',
+    autoAssertions: '',
+    caseError: null,
+    caseSuccess: null,
+    agentError: null,
+    caseTraceChoice: '',
+  };
+
+  function readStrictPreference() {
+    try {
+      return window.localStorage.getItem('agent-regress:strict') === '1';
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function saveStrictPreference(value) {
+    try {
+      window.localStorage.setItem('agent-regress:strict', value ? '1' : '0');
+    } catch (err) {
+      /* localStorage can be unavailable on file:// or in private modes. */
+    }
+  }
+
+  function emptyState() {
+    return {
+      schema_version: 1,
+      version: '0.1.0',
+      root: 'not loaded',
+      agents: {},
+      cases: [],
+      traces: [],
+      latest_report: null,
+      report_links: { html: null, json: null },
+      runs: [],
+      errors: {},
+    };
+  }
+
+  // ------------------------------------------------------------ DOM helpers
+  function el(tag, attrs, ...children) {
+    const node = document.createElement(tag);
+    if (attrs) {
+      for (const [key, value] of Object.entries(attrs)) {
+        if (value === null || value === undefined || value === false) continue;
+        if (key === 'class') node.className = value;
+        else if (key === 'text') node.textContent = String(value);
+        else if (key === 'dataset') {
+          for (const [dataKey, dataValue] of Object.entries(value)) {
+            node.dataset[dataKey] = String(dataValue);
+          }
+        } else if (key.startsWith('on') && typeof value === 'function') {
+          node.addEventListener(key.slice(2).toLowerCase(), value);
+        } else if (key === 'disabled' || key === 'hidden' || key === 'checked') {
+          node[key] = Boolean(value);
+        } else if (key === 'value') {
+          node.value = value;
+        } else {
+          node.setAttribute(key, value === true ? '' : String(value));
+        }
+      }
+    }
+    appendChildren(node, children);
+    return node;
+  }
+
+  function appendChildren(node, children) {
+    for (const child of children.flat(Infinity)) {
+      if (child === null || child === undefined || child === false) continue;
+      if (child instanceof Node) node.appendChild(child);
+      else node.appendChild(document.createTextNode(String(child)));
+    }
+  }
+
+  function clear(node) {
+    node.replaceChildren();
+    return node;
+  }
+
+  // ------------------------------------------------------------- formatting
+  function fmtDate(value) {
+    if (!value) return '—';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return String(value);
+    try {
+      return date.toLocaleString([], {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    } catch (err) {
+      return String(value);
+    }
+  }
+
+  function fmtDuration(ms) {
+    if (ms === null || ms === undefined || Number.isNaN(Number(ms))) return '—';
+    const value = Number(ms);
+    if (value < 1000) return `${Math.round(value)} ms`;
+    return `${(value / 1000).toFixed(2)} s`;
+  }
+
+  function plural(count, one, many) {
+    return `${count} ${count === 1 ? one : (many || `${one}s`)}`;
+  }
+
+  function prettyJson(value) {
+    try {
+      const text = JSON.stringify(value, null, 2);
+      return text === undefined ? 'null' : text;
+    } catch (err) {
+      return String(value);
+    }
+  }
+
+  function compactJson(value) {
+    try {
+      const text = JSON.stringify(value);
+      return text === undefined ? 'null' : text;
+    } catch (err) {
+      return String(value);
+    }
+  }
+
+  function safeText(value, fallback) {
+    if (value === null || value === undefined) return fallback || '';
+    return String(value);
+  }
+
+  function fmtBytes(bytes) {
+    const value = Number(bytes) || 0;
+    if (value < 1024) return `${value} B`;
+    if (value < 1024 * 1024) return `${(value / 1024).toFixed(1)} KB`;
+    return `${(value / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
+  // ------------------------------------------------------- workflow helpers
+  function unmappedAgentsForSelection(data, caseNames) {
+    const wanted = Array.isArray(caseNames) && caseNames.length ? new Set(caseNames) : null;
+    const required = new Set();
+    for (const item of data.cases || []) {
+      if (!item || (wanted && !wanted.has(item.name))) continue;
+      if (typeof item.agent === 'string' && item.agent.trim()) required.add(item.agent.trim());
+    }
+    const agents = data.agents && typeof data.agents === 'object' ? data.agents : {};
+    return Array.from(required).filter(
+      (name) => !Object.prototype.hasOwnProperty.call(agents, name)
+    );
+  }
+
+  function slugifyCaseName(value) {
+    let slug = String(value || '')
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9_-]+/g, '_')
+      .replace(/^[_-]+|[_-]+$/g, '')
+      .replace(/_{2,}/g, '_')
+      .slice(0, 64);
+    if (!slug || !/^[a-z0-9]/.test(slug)) {
+      const tail = (slug || 'from_trace').replace(/^[_-]+/, '').slice(0, 54);
+      slug = `case_${tail}`.slice(0, 64);
+    }
+    return slug;
+  }
+
+  function suggestedAssertionsForTrace(trace) {
+    const out = [];
+    if (!trace) return out;
+    const names = Array.isArray(trace.tool_names) ? trace.tool_names : [];
+    const counts = new Map();
+    for (const name of names) {
+      if (typeof name !== 'string' || !name) continue;
+      counts.set(name, (counts.get(name) || 0) + 1);
+    }
+    for (const [name, count] of counts) {
+      out.push({ type: 'tool_called', name, min: 1, max: count });
+    }
+    const steps = Number(trace.steps) || 0;
+    if (steps > 0) out.push({ type: 'max_steps', value: steps + 2 });
+    return out;
+  }
+
+  function traceById(data, traceId) {
+    for (const trace of data.traces || []) {
+      if (trace.trace_id === traceId) return trace;
+    }
+    return null;
+  }
+
+  // ------------------------------------------------------------------ fetch
+  async function fetchJson(url, options) {
+    const response = await fetch(url, options || { cache: 'no-store' });
+    const text = await response.text();
+    let payload = null;
+    if (text) {
+      try {
+        payload = JSON.parse(text);
+      } catch (err) {
+        payload = null;
+      }
+    }
+    if (!response.ok) {
+      const message =
+        payload && payload.error ? payload.error : `Request failed (${response.status})`;
+      const error = new Error(message);
+      error.status = response.status;
+      throw error;
+    }
+    if (payload === null) throw new Error('Server returned invalid JSON');
+    return payload;
+  }
+
+  async function postJson(path, payload) {
+    return fetchJson(path, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Agent-Regress-Token': liveToken,
+      },
+      body: JSON.stringify(payload || {}),
+    });
+  }
+
+  function friendlyError(err) {
+    if (err instanceof TypeError) {
+      return app.live
+        ? 'Cannot reach the local dashboard server. Is start.bat still running?'
+        : String(err && err.message ? err.message : err);
+    }
+    return err && err.message ? err.message : String(err);
+  }
+
+  let toastTimer = null;
+  function notify(message, tone) {
+    const toast = $('#toast');
+    toast.textContent = message;
+    toast.className = `toast show ${tone || ''}`.trim();
+    toast.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('show');
+      toast.hidden = true;
+    }, 4200);
+  }
+/* __JS_PART_1_END__ */
+  // ---------------------------------------------------------- render helpers
+  function alertBox(tone, title, body, actions) {
+    const box = el('div', { class: `alert ${tone}` });
+    if (title) box.appendChild(el('div', { class: 'alert-title', text: title }));
+    if (body) box.appendChild(el('p', { class: 'alert-body', text: String(body) }));
+    if (actions && actions.length) {
+      box.appendChild(el('div', { class: 'alert-actions' }, actions));
+    }
+    return box;
+  }
+
+  function setAnchor(anchor, href) {
+    if (href) {
+      anchor.setAttribute('href', href);
+      anchor.removeAttribute('aria-disabled');
+      anchor.removeAttribute('tabindex');
+      anchor.classList.remove('is-disabled');
+    } else {
+      anchor.setAttribute('href', '#');
+      anchor.setAttribute('aria-disabled', 'true');
+      anchor.setAttribute('tabindex', '-1');
+      anchor.classList.add('is-disabled');
+    }
+  }
+
+  function loadingCard(message) {
+    return el(
+      'div',
+      { class: 'empty' },
+      el('div', { class: 'empty-mark', 'aria-hidden': 'true', text: '···' }),
+      el('p', { class: 'detail-empty', text: message })
+    );
+  }
+
+  function emptyCard(mark, title, description, extras) {
+    const children = [
+      el('div', { class: 'empty-mark', 'aria-hidden': 'true', text: mark }),
+      el('h3', { text: title }),
+      el('p', { text: description }),
+    ];
+    if (Array.isArray(extras)) children.push(...extras);
+    else if (extras) children.push(extras);
+    return el('div', { class: 'empty' }, children);
+  }
+
+  function fraction(passed, total) {
+    const wrap = document.createElement('span');
+    wrap.appendChild(document.createTextNode(String(passed)));
+    wrap.appendChild(el('small', { text: `/${total}` }));
+    return wrap;
+  }
+
+  function statCard(label, value, sub, extraClass) {
+    const valueEl = el('span', { class: 'stat-value' });
+    if (value instanceof Node) valueEl.appendChild(value);
+    else valueEl.textContent = String(value);
+    return el(
+      'div',
+      { class: `stat-card ${extraClass || ''}`.trim() },
+      el('p', { class: 'stat-label', text: label }),
+      valueEl,
+      el('p', { class: 'stat-sub', text: sub })
+    );
+  }
+
+  // ------------------------------------------------------------ main render
+  function render() {
+    const data = app.data || emptyState();
+    renderHeader(data);
+    renderBanner();
+    renderRunPanel(data);
+    renderWorkflow(data);
+    renderErrors(data);
+    renderTabs(data);
+    renderResults(data);
+    renderCases(data);
+    renderTraces(data);
+    applyTab(app.tab, false);
+  }
+
+  function renderHeader(data) {
+    const version = data.version || '0.1.0';
+    $('#version-chip').textContent = `v${version}`;
+    $('#footer-version').textContent = `v${version}`;
+
+    const modeChip = $('#mode-chip');
+    modeChip.classList.remove('static');
+    if (!app.live) {
+      modeChip.textContent = 'STATIC PREVIEW';
+      modeChip.classList.add('static');
+    } else if (app.offline) {
+      modeChip.textContent = 'OFFLINE';
+    } else {
+      modeChip.textContent = 'LIVE';
+    }
+
+    const root = data.root || 'not loaded';
+    const pathEl = $('#store-path');
+    pathEl.textContent = root;
+    pathEl.title = root;
+  }
+
+  function renderBanner() {
+    const banner = $('#mode-banner');
+    if (app.live) {
+      banner.hidden = true;
+      clear(banner);
+      return;
+    }
+    banner.hidden = false;
+    banner.replaceChildren(
+      el('strong', { text: 'Static preview (read-only).' }),
+      el(
+        'span',
+        {},
+        'This snapshot is a demo. To upload traces, create cases, and run replays, double-click ',
+        el('code', { text: 'start.bat' }),
+        ' in the project folder (or run ',
+        el('code', { text: 'agent-regress serve' }),
+        ' after installing with pip). Everything stays on your machine.'
+      )
+    );
+  }
+
+  function renderRunPanel(data) {
+    const report = data.latest_report;
+    const summary = report ? report.summary : null;
+
+    const verdict = $('#verdict-pill');
+    if (summary) {
+      const ok = Number(summary.failed) === 0;
+      verdict.textContent = ok ? 'ALL PASSED' : 'FAILURES DETECTED';
+      verdict.className = `verdict ${ok ? 'pass' : 'fail'}`;
+    } else {
+      verdict.textContent = app.loading ? 'LOADING' : 'NO RUN YET';
+      verdict.className = 'verdict';
+    }
+
+    $('#run-passed').textContent = summary ? `${summary.passed}/${summary.total}` : '—';
+    $('#run-failed').textContent = summary ? String(summary.failed) : '—';
+    $('#run-duration').textContent = report ? fmtDuration(report.duration_ms) : '—';
+
+    const meta = $('#run-meta');
+    if (report) {
+      meta.textContent = `${report.run_id} · ${fmtDate(report.started_at)} · strict ${report.strict ? 'on' : 'off'}`;
+    } else if (app.loading) {
+      meta.textContent = 'Loading local store…';
+    } else {
+      meta.textContent = 'No replay has been run in this store yet.';
+    }
+
+    const runButton = $('#run-button');
+    const toggle = $('#strict-toggle');
+    const unavailable = !app.live || app.loading;
+    runButton.disabled = unavailable || app.busy || data.cases.length === 0;
+    runButton.classList.toggle('is-busy', app.busy);
+    runButton.setAttribute('aria-busy', app.busy ? 'true' : 'false');
+    $('#run-button-label').textContent = app.busy
+      ? 'Running…'
+      : app.loading
+        ? 'Loading…'
+        : 'Run replays';
+
+    toggle.disabled = unavailable || app.busy;
+    toggle.checked = Boolean(app.strict);
+
+    const dot = $('#connection-dot');
+    dot.className = `live-dot ${app.live ? (app.offline ? 'offline' : '') : 'static'}`.trim();
+    const hint = $('#run-hint');
+    if (!app.live) hint.textContent = 'Static preview · start.bat enables live replays';
+    else if (app.offline) hint.textContent = 'Local server unreachable · retry below';
+    else hint.textContent = 'Local only · writes reports under .agent-regress/reports/';
+
+    setAnchor($('#html-report-link'), data.report_links && data.report_links.html);
+    setAnchor($('#json-report-link'), data.report_links && data.report_links.json);
+  }
+
+  // ----------------------------------------------------------- workflow bar
+  function setStepState(id, text, tone) {
+    const node = document.getElementById(id);
+    if (!node) return;
+    node.textContent = text;
+    node.className = `step-state${tone ? ` is-${tone}` : ''}`;
+  }
+
+  function setStepDone(id, done) {
+    const node = document.getElementById(id);
+    if (node) node.classList.toggle('is-done', Boolean(done));
+  }
+
+  function renderWorkflow(data) {
+    const live = app.live;
+    const available = live && !app.loading && !app.offline;
+    const traces = Array.isArray(data.traces) ? data.traces : [];
+    const cases = Array.isArray(data.cases) ? data.cases : [];
+    const report = data.latest_report;
+    const unmapped = unmappedAgentsForSelection(data);
+
+    const note = $('#workflow-note');
+    if (!live) {
+      note.textContent = 'Read-only preview. Run start.bat locally to upload traces and run replays.';
+    } else if (app.loading) {
+      note.textContent = 'Loading local store…';
+    } else if (app.offline) {
+      note.textContent = 'Local server unreachable. Start start.bat again, then refresh.';
+    } else {
+      note.textContent = `Local only · store at ${data.root || '.agent-regress'} · nothing leaves this machine.`;
+    }
+
+    const demoBtn = $('#demo-load-button');
+    const emptyStore = available && traces.length === 0 && cases.length === 0 && !report;
+    demoBtn.hidden = !emptyStore;
+    demoBtn.disabled = !emptyStore || app.demoBusy || app.busy;
+    demoBtn.textContent = app.demoBusy ? 'Loading demo…' : 'Load demo data';
+
+    const uploadBtn = $('#flow-upload-button');
+    uploadBtn.disabled = !available || app.upload.busy || app.busy || app.caseBusy;
+    uploadBtn.textContent = app.upload.busy ? 'Uploading…' : 'Upload trace JSON';
+
+    if (!live) {
+      setStepState('workflow-step-upload-state', 'Local server only', 'warn');
+      setStepState('workflow-step-case-state', 'Local server only', 'warn');
+      setStepState('workflow-step-run-state', 'Local server only', 'warn');
+    } else if (app.loading) {
+      setStepState('workflow-step-upload-state', 'Loading…', '');
+      setStepState('workflow-step-case-state', 'Loading…', '');
+      setStepState('workflow-step-run-state', 'Loading…', '');
+    } else if (app.offline) {
+      setStepState('workflow-step-upload-state', 'Offline', 'warn');
+      setStepState('workflow-step-case-state', 'Offline', 'warn');
+      setStepState('workflow-step-run-state', 'Offline', 'warn');
+    } else {
+      setStepState(
+        'workflow-step-upload-state',
+        traces.length ? `${plural(traces.length, 'trace')} saved` : 'No traces yet',
+        traces.length ? 'ok' : ''
+      );
+      setStepState(
+        'workflow-step-case-state',
+        cases.length ? `${plural(cases.length, 'case')} saved` : 'No cases yet',
+        cases.length ? 'ok' : ''
+      );
+      if (report && report.summary) {
+        const summary = report.summary;
+        const ok = Number(summary.failed) === 0;
+        setStepState(
+          'workflow-step-run-state',
+          `${summary.passed}/${summary.total} passed`,
+          ok ? 'ok' : 'warn'
+        );
+      } else if (cases.length === 0) {
+        setStepState('workflow-step-run-state', 'Waiting for a case', '');
+      } else if (unmapped.length) {
+        setStepState('workflow-step-run-state', `Map agent: ${unmapped[0]}`, 'warn');
+      } else {
+        setStepState('workflow-step-run-state', 'Ready to run', '');
+      }
+    }
+
+    setStepDone('workflow-step-upload', available && traces.length > 0);
+    setStepDone('workflow-step-case', available && cases.length > 0);
+    setStepDone(
+      'workflow-step-run',
+      available &&
+        Boolean(report && report.summary && Number(report.summary.failed) === 0 && Number(report.summary.total) > 0)
+    );
+
+    $('#flow-case-button').disabled = !available || app.busy || app.caseBusy;
+    const runBtn = $('#flow-run-button');
+    runBtn.disabled = !available || app.busy || cases.length === 0;
+    runBtn.textContent = app.busy ? 'Running…' : 'Run replays';
+  }
+
+  function renderErrors(data) {
+    const container = $('#fatal-errors');
+    const nodes = [];
+
+    if (app.error) {
+      const actions = [];
+      if (app.offline && app.live) {
+        actions.push(
+          el(
+            'button',
+            { class: 'btn btn-ghost btn-small', type: 'button', onclick: () => loadState() },
+            'Retry connection'
+          )
+        );
+      } else {
+        actions.push(
+          el(
+            'button',
+            {
+              class: 'btn btn-ghost btn-small',
+              type: 'button',
+              onclick: () => {
+                app.error = null;
+                render();
+              },
+            },
+            'Dismiss'
+          )
+        );
+      }
+      nodes.push(
+        alertBox(app.offline ? 'fail' : 'fail', app.offline ? 'Dashboard offline' : 'Request failed', app.error, actions)
+      );
+    }
+
+    const errors = data.errors || {};
+    const known = [
+      ['config', 'Config error'],
+      ['cases', 'Case validation error'],
+      ['traces', 'Trace store error'],
+      ['report', 'Report error'],
+      ['runs', 'Run history error'],
+    ];
+    const missingConfig =
+      typeof errors.config === 'string' && /^no config at\b/i.test(errors.config);
+    for (const [key, title] of known) {
+      if (!errors[key]) continue;
+      // A fresh store has no config.json yet; Agent setup creates it on first save.
+      if (key === 'config' && missingConfig) continue;
+      nodes.push(alertBox('warn', title, errors[key]));
+    }
+
+    container.hidden = nodes.length === 0;
+    container.replaceChildren(...nodes);
+  }
+
+  function renderTabs(data) {
+    const report = data.latest_report;
+    $('#count-results').textContent = report ? String(report.cases.length) : '0';
+    $('#count-cases').textContent = String(data.cases.length);
+    $('#count-traces').textContent = String(data.traces.length);
+  }
+
+  // ----------------------------------------------------------------- results
+  function renderResults(data) {
+    const summaryGrid = $('#summary-grid');
+    const caseResults = $('#case-results');
+    const reportSub = $('#report-sub');
+    const historyWrap = $('#run-history-wrap');
+    const historyBody = $('#run-history-body');
+    clear(summaryGrid);
+    clear(caseResults);
+    clear(historyBody);
+
+    if (app.loading) {
+      reportSub.textContent = 'Loading local store…';
+      summaryGrid.appendChild(statCard('Cases passed', '—', 'Waiting for local state'));
+      summaryGrid.appendChild(statCard('Cases failed', '—', 'Waiting for local state'));
+      summaryGrid.appendChild(statCard('Assertions failed', '—', 'Waiting for local state'));
+      summaryGrid.appendChild(statCard('Drift warnings', '—', 'Waiting for local state'));
+      caseResults.appendChild(loadingCard('Loading replay results…'));
+      historyWrap.hidden = true;
+      return;
+    }
+
+    const report = data.latest_report;
+    if (!report) {
+      reportSub.textContent = 'No run recorded yet.';
+      summaryGrid.appendChild(statCard('Cases passed', '—', 'No report yet'));
+      summaryGrid.appendChild(statCard('Cases failed', '—', 'No report yet'));
+      summaryGrid.appendChild(statCard('Assertions failed', '—', 'No report yet'));
+      summaryGrid.appendChild(statCard('Drift warnings', '—', 'No report yet'));
+
+      let description;
+      const extras = [];
+      if (!app.live) {
+        description = 'Static preview snapshot has no live run. Start start.bat to replay your store.';
+      } else if (data.cases.length === 0) {
+        description = 'No replay cases yet. Record a trace, promote it with assertions, then run.';
+      } else {
+        description = 'Run the cases to generate a fresh report.';
+        extras.push(
+          el(
+            'button',
+            {
+              class: 'btn btn-ghost btn-small',
+              type: 'button',
+              disabled: app.busy,
+              onclick: () => runReplays(),
+            },
+            app.busy ? 'Running…' : 'Run replays now'
+          )
+        );
+      }
+      caseResults.appendChild(emptyCard('→_', 'No replay run yet', description, extras));
+      historyWrap.hidden = true;
+      return;
+    }
+
+    const summary = report.summary;
+    reportSub.textContent = `${report.run_id} · started ${fmtDate(report.started_at)} · ${fmtDuration(report.duration_ms)} · strict ${report.strict ? 'on' : 'off'}`;
+
+    const total = Number(summary.total) || 0;
+    const passed = Number(summary.passed) || 0;
+    const failed = Number(summary.failed) || 0;
+    summaryGrid.appendChild(
+      statCard(
+        'Cases passed',
+        fraction(passed, total),
+        total === 0 ? 'No cases ran' : failed === 0 ? 'Every replayed case passed' : `${plural(failed, 'case')} need attention`,
+        failed === 0 && total > 0 ? 'is-pass' : ''
+      )
+    );
+    summaryGrid.appendChild(
+      statCard(
+        'Cases failed',
+        String(failed),
+        failed === 0 ? 'No regressions caught' : 'Inspect failed cases below',
+        failed > 0 ? 'is-fail' : ''
+      )
+    );
+    summaryGrid.appendChild(
+      statCard(
+        'Assertions failed',
+        String(summary.assertions_failed),
+        `${plural(Number(summary.assertions_total) || 0, 'assertion')} evaluated`,
+        Number(summary.assertions_failed) > 0 ? 'is-fail' : ''
+      )
+    );
+    summaryGrid.appendChild(
+      statCard(
+        'Drift warnings',
+        String(summary.drift_warnings),
+        `${plural(Number(summary.cases_with_warnings) || 0, 'case')} with warnings`,
+        Number(summary.drift_warnings) > 0 ? 'is-warn' : ''
+      )
+    );
+
+    const results = Array.isArray(report.cases) ? report.cases : [];
+    if (results.length === 0) {
+      caseResults.appendChild(
+        emptyCard('∅', 'No cases in this report', 'The report was generated without any case results.')
+      );
+    } else {
+      for (const result of results) caseResults.appendChild(caseResultCard(result));
+    }
+
+    const runs = Array.isArray(data.runs) ? data.runs : [];
+    if (runs.length >= 2) {
+      historyWrap.hidden = false;
+      for (const run of runs.slice(0, 8)) {
+        const ok = Number(run.failed) === 0;
+        historyBody.appendChild(
+          el(
+            'tr',
+            {},
+            el('td', { class: 'mono', text: run.run_id }),
+            el('td', { text: fmtDate(run.started_at) }),
+            el('td', { text: run.strict ? 'on' : 'off' }),
+            el('td', {}, el('span', { class: `status-tag ${ok ? 'pass' : 'fail'}`, text: `${run.passed}/${run.total}` })),
+            el('td', { text: String(run.failed) })
+          )
+        );
+      }
+    } else {
+      historyWrap.hidden = true;
+    }
+  }
+
+  function caseResultCard(result) {
+    const passed = result.status === 'passed';
+    const assertions = Array.isArray(result.assertions) ? result.assertions : [];
+    const warnings = Array.isArray(result.warnings) ? result.warnings : [];
+    const toolCalls = Array.isArray(result.tool_calls) ? result.tool_calls : [];
+    const passedAssertions = assertions.filter((item) => item.passed).length;
+
+    const head = el(
+      'div',
+      { class: 'case-head' },
+      el(
+        'div',
+        { class: 'case-title' },
+        el('h3', { text: safeText(result.name, '<unnamed>') }),
+        result.description ? el('p', { class: 'case-desc', text: result.description }) : null
+      ),
+      el(
+        'div',
+        { class: 'case-head-right' },
+        el('span', { class: 'case-duration', text: fmtDuration(result.duration_ms) }),
+        el('span', { class: `pill ${passed ? 'pass' : 'fail'}`, text: passed ? 'PASS' : 'FAIL' })
+      )
+    );
+
+    const facts = el(
+      'div',
+      { class: 'facts', 'aria-label': 'Case facts' },
+      el('span', { class: 'fact' }, 'agent ', el('strong', { text: safeText(result.agent, '—') })),
+      el('span', { class: 'fact', text: plural(Number(result.llm_calls) || 0, 'LLM call') }),
+      el('span', { class: 'fact', text: plural(toolCalls.length, 'executed tool call') }),
+      el('span', { class: 'fact', text: `${passedAssertions}/${assertions.length} assertions passed` })
+    );
+
+    const card = el(
+      'article',
+      { class: `case-card ${passed ? 'pass' : 'fail'}`, dataset: { case: safeText(result.name, '') } },
+      head,
+      facts
+    );
+
+    if (result.error) {
+      card.appendChild(alertBox('fail', 'Agent / runner error', result.error));
+    }
+
+    if (warnings.length) {
+      const box = el(
+        'div',
+        { class: 'alert warn' },
+        el('div', { class: 'alert-title', text: `Warnings (${warnings.length})` }),
+        el('ul', {}, warnings.map((warning) => el('li', { text: warning })))
+      );
+      if (Array.isArray(result.drift) && result.drift.length) {
+        box.appendChild(
+          el('p', {
+            class: 'alert-body',
+            text: 'Drift warnings do not fail the case unless strict mode is on.',
+          })
+        );
+      }
+      card.appendChild(box);
+    }
+
+    if (assertions.length === 0) {
+      card.appendChild(
+        el('p', { class: 'detail-empty', text: 'No assertions defined — only replay completion is checked.' })
+      );
+    } else {
+      const rows = assertions.map((item) =>
+        el(
+          'tr',
+          {},
+          el(
+            'td',
+            {},
+            el('span', { class: `status-tag ${item.passed ? 'pass' : 'fail'}`, text: item.passed ? 'PASS' : 'FAIL' })
+          ),
+          el('td', {}, el('span', { class: 'assert-type', text: safeText(item.type, 'assertion') })),
+          el('td', { class: 'assert-msg', text: safeText(item.message, '') })
+        )
+      );
+      const table = el(
+        'table',
+        { class: 'assertions', 'aria-label': `Assertions for ${safeText(result.name, 'case')}` },
+        el(
+          'thead',
+          {},
+          el(
+            'tr',
+            {},
+            el('th', { scope: 'col', text: 'Result' }),
+            el('th', { scope: 'col', text: 'Assertion' }),
+            el('th', { scope: 'col', text: 'Detail' })
+          )
+        ),
+        el('tbody', {}, rows)
+      );
+      card.appendChild(el('div', { class: 'assertions-wrap' }, table));
+    }
+
+    const toolsBox = el(
+      'div',
+      { class: 'detail-box' },
+      el('p', { class: 'detail-label', text: 'Executed tool calls' })
+    );
+    if (toolCalls.length) {
+      const list = el('ol', { class: 'tool-list' });
+      for (const call of toolCalls) {
+        list.appendChild(
+          el(
+            'li',
+            {},
+            el('span', { class: 'tool-name', text: safeText(call.name, 'tool') }),
+            el('span', { class: 'tool-args', text: compactJson(call.arguments) })
+          )
+        );
+      }
+      toolsBox.appendChild(list);
+    } else {
+      toolsBox.appendChild(el('p', { class: 'detail-empty', text: 'None executed.' }));
+    }
+
+    const outputBox = el(
+      'div',
+      { class: 'detail-box' },
+      el('p', { class: 'detail-label', text: 'Final output' })
+    );
+    if (result.final_output !== null && result.final_output !== undefined) {
+      outputBox.appendChild(el('pre', { class: 'output-block', text: String(result.final_output) }));
+    } else {
+      outputBox.appendChild(el('p', { class: 'detail-empty', text: 'No final output returned.' }));
+    }
+
+    card.appendChild(el('div', { class: 'case-detail-grid' }, toolsBox, outputBox));
+    return card;
+  }
+
+  // ------------------------------------------------------------------- cases
+  function renderCaseBuilder(data) {
+    const available = app.live && !app.loading && !app.offline;
+    const traces = Array.isArray(data.traces) ? data.traces : [];
+    const select = $('#case-trace');
+    const sig = traces
+      .map((trace) => `${trace.trace_id}:${trace.name || ''}:${trace.status || ''}:${(trace.tool_names || []).join(',')}`)
+      .join('|');
+    if (select.dataset.sig !== sig) {
+      const previous = app.caseTraceChoice || select.value || '';
+      select.replaceChildren();
+      if (traces.length === 0) {
+        select.appendChild(el('option', { value: '', text: 'No traces yet — upload a trace first' }));
+      } else {
+        select.appendChild(el('option', { value: '', text: 'Choose a trace…' }));
+        for (const trace of traces) {
+          const label =
+            `${trace.name ? `${trace.name} · ` : ''}${trace.trace_id} — ` +
+            `${plural(Number(trace.steps) || 0, 'LLM call')}, ${plural(Number(trace.tool_calls) || 0, 'tool call')}`;
+          select.appendChild(el('option', { value: trace.trace_id, text: label }));
+        }
+      }
+      select.dataset.sig = sig;
+      select.value = traces.some((trace) => trace.trace_id === previous) ? previous : '';
+    }
+    if (
+      app.caseTraceChoice &&
+      traces.some((trace) => trace.trace_id === app.caseTraceChoice) &&
+      select.value !== app.caseTraceChoice
+    ) {
+      select.value = app.caseTraceChoice;
+    }
+    const selectedId = select.value;
+    app.caseTraceChoice = selectedId || '';
+    const trace = traceById(data, selectedId);
+
+    const locked = !available || app.caseBusy || app.busy;
+    for (const node of [
+      $('#case-name'),
+      $('#case-description'),
+      $('#case-tags'),
+      $('#case-assertions'),
+      $('#case-overwrite'),
+    ]) {
+      node.disabled = locked;
+    }
+    select.disabled = locked || traces.length === 0;
+    $('#suggest-assertions').disabled = locked || !trace;
+    const submit = $('#case-submit');
+    submit.disabled = locked || !trace;
+    submit.classList.toggle('is-busy', app.caseBusy);
+    $('#case-submit-label').textContent = app.caseBusy ? 'Creating…' : 'Create case';
+
+    const errorBox = $('#case-form-error');
+    if (app.caseError) {
+      errorBox.hidden = false;
+      errorBox.textContent = app.caseError;
+    } else {
+      errorBox.hidden = true;
+      errorBox.textContent = '';
+    }
+
+    const successBox = $('#case-success');
+    clear(successBox);
+    if (app.caseSuccess) {
+      successBox.hidden = false;
+      appendChildren(successBox, [
+        el('div', { class: 'alert-title', text: 'Case saved' }),
+        el('p', { class: 'alert-body', text: app.caseSuccess }),
+        el(
+          'div',
+          { class: 'alert-actions' },
+          el(
+            'button',
+            {
+              class: 'btn btn-primary btn-small',
+              type: 'button',
+              disabled: !available || app.busy,
+              onclick: () => runReplays(),
+            },
+            app.busy ? 'Running…' : 'Run replays now'
+          )
+        ),
+      ]);
+    } else {
+      successBox.hidden = true;
+    }
+  }
+
+  function renderAgentSetup(data) {
+    const available = app.live && !app.loading && !app.offline;
+    const agents = data.agents && typeof data.agents === 'object' ? data.agents : {};
+    const chips = $('#agent-list');
+    clear(chips);
+    const entries = Object.entries(agents);
+    if (entries.length === 0) {
+      chips.appendChild(el('span', { class: 'detail-empty', text: 'No agents configured yet.' }));
+    } else {
+      for (const [name, factory] of entries) {
+        chips.appendChild(el('span', { class: 'meta-chip', text: `${name} → ${factory}` }));
+      }
+    }
+
+    const select = $('#case-trace');
+    const trace = traceById(data, select ? select.value : '');
+    const pending = new Set(unmappedAgentsForSelection(data));
+    if (trace && trace.agent && !Object.prototype.hasOwnProperty.call(agents, trace.agent)) {
+      pending.add(trace.agent);
+    }
+    const hint = $('#agent-hint');
+    if (pending.size) {
+      hint.textContent =
+        `Agent${pending.size === 1 ? '' : 's'} without a factory mapping: ${Array.from(pending).join(', ')}. ` +
+        'Replays need each agent mapped to module.path:factory below.';
+      hint.className = 'field-hint is-warn';
+    } else if (trace && trace.agent) {
+      hint.textContent = `Agent "${trace.agent}" is mapped. Cases created from this trace will replay with it.`;
+      hint.className = 'field-hint is-ok';
+    } else {
+      hint.textContent = 'Add the agent name from your trace and its factory path.';
+      hint.className = 'field-hint';
+    }
+
+    const locked = !available || app.agentBusy || app.busy;
+    $('#agent-name').disabled = locked;
+    $('#agent-factory').disabled = locked;
+    const save = $('#agent-submit');
+    save.disabled = locked;
+    save.textContent = app.agentBusy ? 'Saving…' : 'Save agent mapping';
+
+    const errorBox = $('#agent-form-error');
+    if (app.agentError) {
+      errorBox.hidden = false;
+      errorBox.textContent = app.agentError;
+    } else {
+      errorBox.hidden = true;
+      errorBox.textContent = '';
+    }
+  }
+
+  function renderCases(data) {
+    const list = $('#case-list');
+    const sub = $('#cases-sub');
+    clear(list);
+
+    renderCaseBuilder(data);
+    renderAgentSetup(data);
+
+    const cases = Array.isArray(data.cases) ? data.cases : [];
+    sub.textContent = app.loading
+      ? 'Loading cases…'
+      : cases.length
+        ? `${plural(cases.length, 'replay case')} in ${data.root}. Cases are frozen scripts plus assertions.`
+        : 'No replay cases saved yet — upload a trace, then use the form above.';
+
+    if (app.loading) {
+      list.appendChild(loadingCard('Loading replay cases…'));
+      return;
+    }
+
+    if (cases.length === 0) {
+      const code =
+        'agent-regress traces\n' +
+        'agent-regress promote <trace-id> --name my_case --assertions assertions.json\n' +
+        'agent-regress run';
+      list.appendChild(
+        emptyCard(
+          '{}',
+          'No replay cases yet',
+          'Use the form above: upload a trace, pick it, review the suggested assertions, and click Create case. Or use the CLI:',
+          el('pre', { class: 'code-block' }, el('code', { text: code }))
+        )
+      );
+      return;
+    }
+
+    for (const item of cases) {
+      const tags = Array.isArray(item.tags) && item.tags.length
+        ? el('div', { class: 'tag-row' }, item.tags.map((tag) => el('span', { class: 'tag', text: tag })))
+        : null;
+      const meta = el(
+        'div',
+        { class: 'meta-row' },
+        el('span', { class: 'meta-chip', text: `agent: ${safeText(item.agent, '—')}` }),
+        el('span', { class: 'meta-chip', text: plural(Number(item.assertions) || 0, 'assertion') }),
+        el('span', { class: 'meta-chip', text: plural(Number(item.llm_steps) || 0, 'LLM step') }),
+        el('span', { class: 'meta-chip', text: plural(Number(item.tool_steps) || 0, 'tool step') })
+      );
+      const head = el(
+        'div',
+        { class: 'file-head' },
+        el(
+          'div',
+          { class: 'file-title' },
+          el('h3', { text: safeText(item.name, '<unnamed>') }),
+          item.source_trace_id
+            ? el('p', { class: 'file-sub', text: `source trace ${item.source_trace_id}` })
+            : null
+        ),
+        tags
+      );
+      const card = el('article', { class: 'file-card' }, head);
+      if (item.description) card.appendChild(el('p', { class: 'file-desc', text: item.description }));
+      card.appendChild(meta);
+      const types = Array.isArray(item.assertion_types) ? item.assertion_types : [];
+      if (types.length) {
+        card.appendChild(
+          el(
+            'div',
+            { class: 'meta-row' },
+            types.map((type) => el('span', { class: 'meta-chip', text: safeText(type, 'assertion') }))
+          )
+        );
+      } else {
+        card.appendChild(
+          el('p', { class: 'detail-empty', text: 'No assertions — replay only checks that the case completes.' })
+        );
+      }
+      card.appendChild(
+        el(
+          'div',
+          { class: 'field' },
+          el('p', { class: 'field-label', text: 'Input' }),
+          el('pre', { class: 'text-block', text: safeText(item.input, '') })
+        )
+      );
+      list.appendChild(card);
+    }
+  }
+
+  // ------------------------------------------------------------------ traces
+  function renderTraces(data) {
+    const list = $('#trace-list');
+    const sub = $('#traces-sub');
+    clear(list);
+
+    const dropzone = $('#trace-dropzone');
+    const dropTitle = $('#trace-dropzone-title');
+    const dropHint = $('#trace-dropzone-hint');
+    const dropLocked = !app.live || app.loading || app.offline || app.upload.busy || app.busy;
+    if (!app.live) {
+      dropTitle.textContent = 'Uploads need the local server';
+      dropHint.textContent = 'Double-click start.bat in the project folder, then use the upload control on this page.';
+    } else if (app.loading) {
+      dropTitle.textContent = 'Loading…';
+      dropHint.textContent = 'Checking the local store.';
+    } else if (app.offline) {
+      dropTitle.textContent = 'Local server unreachable';
+      dropHint.textContent = 'Start start.bat again, then reload this page.';
+    } else if (app.upload.busy) {
+      dropTitle.textContent = 'Uploading…';
+      dropHint.textContent = 'Validating and saving the trace JSON.';
+    } else {
+      dropTitle.textContent = 'Drag a trace JSON here, or click to choose';
+      dropHint.textContent = 'A trace written by RecordingSession. Up to 1 MB. Saved only under .agent-regress/traces/.';
+    }
+    dropzone.classList.toggle('is-disabled', dropLocked);
+    dropzone.classList.toggle('is-drag', false);
+    dropzone.setAttribute('aria-disabled', dropLocked ? 'true' : 'false');
+    dropzone.tabIndex = dropLocked ? -1 : 0;
+
+    const statusEl = $('#trace-upload-status');
+    statusEl.textContent = app.upload.status || '';
+    statusEl.className = `upload-status${app.upload.tone ? ` is-${app.upload.tone}` : ''}`;
+
+    const traces = Array.isArray(data.traces) ? data.traces : [];
+    sub.textContent = app.loading
+      ? 'Loading traces…'
+      : traces.length
+        ? `${plural(traces.length, 'recorded trace')} in ${data.root}. Traces may contain raw recorded content — review before committing.`
+        : 'Upload a trace JSON above, or record one in Python. Review it before committing.';
+
+    if (app.loading) {
+      list.appendChild(loadingCard('Loading recorded traces…'));
+      return;
+    }
+
+    if (traces.length === 0) {
+      const code =
+        'from agent_regress import RecordingSession\n\n' +
+        'with RecordingSession(agent="support", model=my_model, input_text=user_input) as session:\n' +
+        '    output = agent.run(user_input, session)\n' +
+        '    session.set_output(output)';
+      list.appendChild(
+        emptyCard(
+          '≈',
+          'No recorded traces yet',
+          app.live
+            ? 'Drag a trace JSON file onto the upload box above, or record one with RecordingSession:'
+            : 'Record a trace with RecordingSession, then upload its JSON from the local dashboard:',
+          el('pre', { class: 'code-block' }, el('code', { text: code }))
+        )
+      );
+      return;
+    }
+
+    for (const trace of traces) {
+      const id = safeText(trace.trace_id, 'trace');
+      const ok = trace.status === 'ok';
+      const kind = ok ? 'ok' : trace.status === 'error' ? 'error' : 'other';
+      const head = el(
+        'div',
+        { class: 'file-head' },
+        el(
+          'div',
+          { class: 'file-title' },
+          el('h3', { text: trace.name ? String(trace.name) : id }),
+          el('p', { class: 'file-sub', text: `${id} · ${fmtDate(trace.started_at)}` })
+        ),
+        el('span', { class: `status-chip ${kind}`, text: safeText(trace.status, 'unknown') })
+      );
+      const meta = el(
+        'div',
+        { class: 'meta-row' },
+        el('span', { class: 'meta-chip', text: `agent: ${safeText(trace.agent, '—')}` }),
+        el('span', { class: 'meta-chip', text: plural(Number(trace.steps) || 0, 'LLM call') }),
+        el('span', { class: 'meta-chip', text: plural(Number(trace.tool_calls) || 0, 'tool call') }),
+        el('span', { class: 'meta-chip', text: fmtDuration(trace.duration_ms) })
+      );
+      const card = el('article', { class: 'file-card trace-card' }, head, meta);
+      if (trace.error) card.appendChild(alertBox('fail', 'Trace error', trace.error));
+
+      const output =
+        trace.final_output !== null && trace.final_output !== undefined
+          ? el('pre', { class: 'text-block', text: String(trace.final_output) })
+          : el('p', { class: 'detail-empty', text: 'No final output recorded.' });
+      const grid = el(
+        'div',
+        { class: 'trace-grid' },
+        el(
+          'div',
+          { class: 'detail-box' },
+          el('p', { class: 'detail-label', text: 'Input' }),
+          el('pre', { class: 'text-block', text: safeText(trace.input, '') })
+        ),
+        el(
+          'div',
+          { class: 'detail-box' },
+          el('p', { class: 'detail-label', text: 'Recorded final output' }),
+          output
+        )
+      );
+      card.appendChild(grid);
+
+      if (app.live) {
+        const eventsId = `trace-events-${id}`;
+        const eventsBox = el('div', { class: 'trace-events', id: eventsId, hidden: true });
+        const eventsButton = el(
+          'button',
+          {
+            class: 'btn btn-ghost btn-small',
+            type: 'button',
+            'aria-expanded': 'false',
+            'aria-controls': eventsId,
+            onclick: () => toggleTraceEvents(id, eventsButton, eventsBox),
+          },
+          'View events'
+        );
+        const useButton = el(
+          'button',
+          {
+            class: 'btn btn-ghost btn-small',
+            type: 'button',
+            disabled: app.loading || app.offline || app.busy,
+            onclick: () => startCaseFromTrace(id),
+          },
+          'Use as case →'
+        );
+        card.appendChild(el('div', { class: 'trace-actions' }, useButton, eventsButton));
+        card.appendChild(eventsBox);
+      } else {
+        card.appendChild(
+          el(
+            'div',
+            { class: 'trace-actions' },
+            el('span', { class: 'trace-note', text: 'Start the local server to inspect events or create a case from this trace.' })
+          )
+        );
+      }
+      list.appendChild(card);
+    }
+  }
+
+  async function toggleTraceEvents(traceId, button, container) {
+    if (!container.hidden) {
+      container.hidden = true;
+      button.setAttribute('aria-expanded', 'false');
+      button.textContent = 'View events';
+      return;
+    }
+    container.hidden = false;
+    button.setAttribute('aria-expanded', 'true');
+    button.textContent = 'Hide events';
+    if (container.dataset.loaded === '1') return;
+
+    container.replaceChildren(el('p', { class: 'detail-empty', text: 'Loading events…' }));
+    try {
+      let trace = app.traceCache.get(traceId);
+      if (!trace) {
+        trace = await fetchJson('/api/trace/' + encodeURIComponent(traceId));
+        app.traceCache.set(traceId, trace);
+      }
+      renderTraceEvents(container, trace);
+      container.dataset.loaded = '1';
+    } catch (err) {
+      container.replaceChildren(alertBox('fail', 'Could not load trace', friendlyError(err)));
+    }
+  }
+
+  function renderTraceEvents(container, trace) {
+    const events = Array.isArray(trace.events) ? trace.events : [];
+    if (events.length === 0) {
+      container.replaceChildren(el('p', { class: 'detail-empty', text: 'This trace has no recorded events.' }));
+      return;
+    }
+    const nodes = [];
+    for (const event of events) {
+      const isLlm = event.type === 'llm_call';
+      const isTool = event.type === 'tool_call';
+      const kind = isLlm ? 'llm' : isTool ? 'tool' : '';
+      const label = isLlm
+        ? 'LLM CALL'
+        : isTool
+          ? 'TOOL CALL'
+          : `${safeText(event.type, 'EVENT').toUpperCase()}`;
+      const head = el(
+        'div',
+        { class: 'event-head' },
+        el('span', { text: event.seq !== undefined ? `#${event.seq}` : '' }),
+        el('span', { class: `event-kind ${kind}`.trim(), text: label }),
+        event.step !== undefined ? el('span', { text: `step ${Number(event.step) + 1}` }) : null,
+        event.latency_ms !== undefined && event.latency_ms !== null
+          ? el('span', { text: fmtDuration(event.latency_ms) })
+          : null
+      );
+      const box = el('div', { class: 'event' }, head);
+
+      if (isLlm) {
+        if (event.request_hash) {
+          box.appendChild(
+            el('p', { class: 'event-line' }, el('span', { class: 'event-tag', text: 'request ' }), String(event.request_hash))
+          );
+        }
+        if (event.error) {
+          box.appendChild(
+            el('p', { class: 'event-line' }, el('span', { class: 'event-tag', text: 'error ' }), String(event.error))
+          );
+        }
+        const response = event.response && typeof event.response === 'object' ? event.response : null;
+        if (response) {
+          if (response.content) {
+            box.appendChild(
+              el('p', { class: 'event-line' }, el('span', { class: 'event-tag', text: 'content ' }), String(response.content))
+            );
+          }
+          const calls = Array.isArray(response.tool_calls) ? response.tool_calls : [];
+          for (const call of calls) {
+            box.appendChild(
+              el(
+                'p',
+                { class: 'event-line' },
+                el('span', { class: 'event-tag', text: 'call ' }),
+                `→ ${safeText(call.name, 'tool')}(${compactJson(call.arguments)})`
+              )
+            );
+          }
+          if (response.usage && Object.keys(response.usage).length) {
+            box.appendChild(
+              el('p', { class: 'event-line' }, el('span', { class: 'event-tag', text: 'usage ' }), compactJson(response.usage))
+            );
+          }
+        }
+      } else if (isTool) {
+        box.appendChild(
+          el(
+            'p',
+            { class: 'event-line' },
+            el('span', { class: 'event-tag', text: 'call ' }),
+            `${safeText(event.name, 'tool')}(${compactJson(event.arguments)})`
+          )
+        );
+        const result = event.result && typeof event.result === 'object' ? event.result : {};
+        if (result.ok) {
+          box.appendChild(
+            el('p', { class: 'event-line' }, el('span', { class: 'event-tag', text: 'result ' }), prettyJson(result.content))
+          );
+        } else {
+          box.appendChild(
+            el('p', { class: 'event-line' }, el('span', { class: 'event-tag', text: 'error ' }), safeText(result.error, 'tool failed'))
+          );
+        }
+      } else {
+        box.appendChild(el('p', { class: 'event-line', text: compactJson(event) }));
+      }
+      nodes.push(box);
+    }
+    container.replaceChildren(...nodes);
+  }
+/* __JS_PART_2_END__ */
+  // --------------------------------------------------------------- tabs + I/O
+  function applyTab(name, updateHash) {
+    if (!TAB_NAMES.includes(name)) name = 'results';
+    app.tab = name;
+    for (const tab of $$('[role="tab"]')) {
+      const active = tab.dataset.tab === name;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      tab.tabIndex = active ? 0 : -1;
+    }
+    for (const panel of $$('[role="tabpanel"]')) {
+      panel.hidden = panel.id !== `panel-${name}`;
+    }
+    if (updateHash) {
+      try {
+        window.history.replaceState(null, '', `#${name}`);
+      } catch (err) {
+        /* history can be unavailable on some file:// contexts. */
+      }
+    }
+  }
+
+  async function loadState() {
+    app.loading = true;
+    app.offline = false;
+    app.error = null;
+    render();
+    try {
+      const data = await fetchJson('/api/state', {
+        cache: 'no-store',
+        headers: { Accept: 'application/json' },
+      });
+      app.data = data;
+      app.loading = false;
+      app.loaded = true;
+      app.offline = false;
+      app.error = null;
+      render();
+    } catch (err) {
+      app.loading = false;
+      app.loaded = true;
+      app.offline = true;
+      app.error = friendlyError(err);
+      const fallback = emptyState();
+      fallback.root = 'server unreachable';
+      app.data = fallback;
+      render();
+    }
+  }
+
+  async function runReplays() {
+    if (!app.live || app.busy) return;
+    app.busy = true;
+    app.error = null;
+    app.offline = false;
+    app.caseSuccess = null;
+    render();
+    try {
+      const payload = await fetchJson('/api/run', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Agent-Regress-Token': liveToken,
+        },
+        body: JSON.stringify({ strict: Boolean(app.strict) }),
+      });
+      if (!payload || !payload.report || !payload.state) {
+        throw new Error('The server returned an incomplete replay response.');
+      }
+      app.data = payload.state;
+      app.busy = false;
+      app.loading = false;
+      app.loaded = true;
+      app.offline = false;
+      app.error = null;
+      applyTab('results', true);
+      render();
+      const summary = payload.report.summary;
+      if (Number(summary.failed) === 0) {
+        const warnings = Number(summary.drift_warnings) > 0
+          ? ` with ${plural(Number(summary.drift_warnings), 'drift warning')}`
+          : '';
+        notify(`Replay finished — ${summary.passed}/${summary.total} case(s) passed${warnings}.`, 'pass');
+      } else {
+        notify(`Replay finished — ${summary.passed}/${summary.total} passed, ${summary.failed} failed.`, 'fail');
+      }
+      scrollToResults();
+    } catch (err) {
+      app.busy = false;
+      if (err instanceof TypeError) app.offline = true;
+      app.error = friendlyError(err);
+      render();
+      notify('Replay request failed.', 'fail');
+    }
+  }
+
+  // ------------------------------------------------------------ workflow I/O
+  function canUploadTrace() {
+    return app.live && !app.loading && !app.offline && !app.upload.busy && !app.busy && !app.caseBusy;
+  }
+
+  function showTraceUpload() {
+    applyTab('traces', true);
+    render();
+    const drop = $('#trace-dropzone');
+    if (drop) {
+      try {
+        drop.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+      } catch (err) {
+        drop.scrollIntoView();
+      }
+    }
+  }
+
+  function focusCaseBuilder() {
+    const builder = $('#case-builder');
+    if (builder) {
+      try {
+        builder.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      } catch (err) {
+        builder.scrollIntoView();
+      }
+    }
+    const target = $('#case-name');
+    if (target) {
+      try {
+        target.focus({ preventScroll: true });
+      } catch (err) {
+        target.focus();
+      }
+      if (typeof target.select === 'function') target.select();
+    }
+  }
+
+  function onCaseTraceChange(options) {
+    const select = $('#case-trace');
+    if (!select) return;
+    const data = app.data || emptyState();
+    app.caseTraceChoice = select.value || '';
+    app.caseError = null;
+    const trace = traceById(data, select.value);
+    if (trace) {
+      const force = Boolean(options && options.force);
+      const autoList = suggestedAssertionsForTrace(trace);
+      const autoName = slugifyCaseName(trace.name || trace.trace_id);
+      const autoText = autoList.length ? JSON.stringify(autoList, null, 2) : '';
+      const nameInput = $('#case-name');
+      const assertionsInput = $('#case-assertions');
+      if (force || !nameInput.value.trim() || nameInput.value === app.autoCaseName) {
+        nameInput.value = autoName;
+        app.autoCaseName = autoName;
+      }
+      if (force || !assertionsInput.value.trim() || assertionsInput.value === app.autoAssertions) {
+        assertionsInput.value = autoText;
+        app.autoAssertions = autoText;
+      }
+    }
+    renderCaseBuilder(data);
+    renderAgentSetup(data);
+  }
+
+  function startCaseFromTrace(traceId) {
+    if (!app.live || app.loading || app.offline) {
+      notify('Creating cases needs the local dashboard (start.bat).', '');
+      return;
+    }
+    const data = app.data || emptyState();
+    const trace = traceById(data, traceId);
+    if (!trace) {
+      notify(`Trace "${traceId}" was not found in the current store.`, 'fail');
+      return;
+    }
+    app.caseTraceChoice = traceId;
+    app.caseError = null;
+    app.caseSuccess = null;
+    app.autoCaseName = '';
+    app.autoAssertions = '';
+    $('#case-name').value = '';
+    $('#case-description').value = '';
+    $('#case-tags').value = '';
+    $('#case-assertions').value = '';
+    $('#case-overwrite').checked = false;
+    applyTab('cases', true);
+    render();
+    onCaseTraceChange({ force: true });
+    focusCaseBuilder();
+  }
+
+  function goToCaseBuilder() {
+    if (!app.live) return;
+    const data = app.data || emptyState();
+    applyTab('cases', true);
+    const select = $('#case-trace');
+    const traces = Array.isArray(data.traces) ? data.traces : [];
+    if (select && !select.value && traces.length === 1) {
+      app.caseTraceChoice = traces[0].trace_id;
+      render();
+      onCaseTraceChange({ force: true });
+    } else {
+      render();
+    }
+    const builder = $('#case-builder');
+    if (builder) {
+      try {
+        builder.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      } catch (err) {
+        builder.scrollIntoView();
+      }
+    }
+    const target = select && !select.value ? select : $('#case-name');
+    if (target) {
+      try {
+        target.focus({ preventScroll: true });
+      } catch (err) {
+        target.focus();
+      }
+    }
+  }
+
+  function fillSuggestedAssertions() {
+    const data = app.data || emptyState();
+    const select = $('#case-trace');
+    const trace = traceById(data, select ? select.value : '');
+    if (!trace) return;
+    const list = suggestedAssertionsForTrace(trace);
+    const text = list.length ? JSON.stringify(list, null, 2) : '';
+    $('#case-assertions').value = text;
+    app.autoAssertions = text;
+    if (app.caseError) {
+      app.caseError = null;
+      renderCaseBuilder(data);
+    }
+    if (list.length === 0) {
+      notify('No tool calls or LLM steps were recorded, so there is nothing to suggest. You can type assertions manually.', '');
+    } else {
+      notify(`Filled ${plural(list.length, 'suggested assertion')} — review before creating the case.`, '');
+    }
+  }
+
+  async function handleTraceFile(file) {
+    if (!file) return;
+    if (!app.live) {
+      notify('Uploads need the local dashboard. Double-click start.bat, then try again.', 'fail');
+      return;
+    }
+    if (app.offline) {
+      notify('Local server unreachable. Start start.bat again, then reload this page.', 'fail');
+      return;
+    }
+    if (app.upload.busy || app.busy) return;
+
+    if (file.size > MAX_TRACE_FILE_BYTES) {
+      app.upload = {
+        busy: false,
+        status: `${file.name} is ${fmtBytes(file.size)} — the limit is 1 MB.`,
+        tone: 'error',
+      };
+      showTraceUpload();
+      notify('Trace file is too large (limit 1 MB).', 'fail');
+      return;
+    }
+
+    app.upload = { busy: true, status: `Reading ${file.name} (${fmtBytes(file.size)})…`, tone: '' };
+    render();
+
+    let trace;
+    try {
+      const text = await file.text();
+      try {
+        trace = JSON.parse(text);
+      } catch (err) {
+        throw new Error(`${file.name} is not valid JSON: ${err.message}`);
+      }
+      if (!trace || typeof trace !== 'object' || Array.isArray(trace)) {
+        throw new Error(`${file.name} must contain one trace JSON object, not a list or a bare value.`);
+      }
+    } catch (err) {
+      app.upload = { busy: false, status: err.message || String(err), tone: 'error' };
+      showTraceUpload();
+      notify('Trace upload failed — see the message under Traces.', 'fail');
+      return;
+    }
+
+    const label = typeof trace.trace_id === 'string' && trace.trace_id ? trace.trace_id : file.name;
+    app.upload = { busy: true, status: `Validating ${label} and saving…`, tone: '' };
+    render();
+
+    try {
+      let payload;
+      try {
+        payload = await postJson('/api/traces', { trace, overwrite: false });
+      } catch (err) {
+        if (err && err.status === 409) {
+          const replace = window.confirm(
+            `A trace with id "${label}" already exists. Overwrite it with ${file.name}?`
+          );
+          if (!replace) {
+            app.upload = { busy: false, status: `Upload cancelled — "${label}" was left unchanged.`, tone: '' };
+            render();
+            return;
+          }
+          payload = await postJson('/api/traces', { trace, overwrite: true });
+        } else {
+          throw err;
+        }
+      }
+      if (!payload || !payload.state) {
+        throw new Error('The server returned an incomplete upload response.');
+      }
+      app.data = payload.state;
+      app.loading = false;
+      app.loaded = true;
+      app.offline = false;
+      app.error = null;
+      const saved = payload.trace || {};
+      const savedId = saved.trace_id || trace.trace_id;
+      app.traceCache.delete(savedId);
+      app.upload = { busy: false, status: `Uploaded ${savedId} (${fmtBytes(file.size)}).`, tone: 'ok' };
+      app.caseError = null;
+      app.caseSuccess = null;
+      notify(`Trace "${savedId}" saved. Review the prefilled case and click Create case.`, 'pass');
+      startCaseFromTrace(savedId);
+    } catch (err) {
+      if (err && err.status === 413) {
+        app.upload = { busy: false, status: 'The trace is too large — the limit is 1 MB.', tone: 'error' };
+      } else {
+        app.upload = { busy: false, status: `Upload failed: ${friendlyError(err)}`, tone: 'error' };
+      }
+      if (err instanceof TypeError) app.offline = true;
+      showTraceUpload();
+      notify('Trace upload failed — see the message under Traces.', 'fail');
+    }
+  }
+
+  async function createCase(event) {
+    if (event) event.preventDefault();
+    if (!app.live || app.loading || app.offline || app.caseBusy || app.busy) return;
+    const data = app.data || emptyState();
+    const traceId = $('#case-trace').value;
+    const rawName = $('#case-name').value.trim();
+    const description = $('#case-description').value.trim();
+    const tags = $('#case-tags')
+      .value.split(',')
+      .map((tag) => tag.trim())
+      .filter(Boolean);
+    const rawAssertions = $('#case-assertions').value.trim();
+    const overwrite = $('#case-overwrite').checked;
+    app.caseError = null;
+    app.caseSuccess = null;
+
+    const fail = (message, selector) => {
+      app.caseError = message;
+      renderCaseBuilder(data);
+      if (selector) {
+        const node = $(selector);
+        if (node) node.focus();
+      }
+    };
+
+    if (!traceId || !traceById(data, traceId)) {
+      fail('Choose an uploaded trace first.');
+      return;
+    }
+    if (!rawName) {
+      fail('Enter a case name: lowercase letters, digits, "-" or "_".', '#case-name');
+      return;
+    }
+    if (!CASE_NAME_RE.test(rawName)) {
+      fail(
+        'Case name must start with a lowercase letter or digit, use only a–z, 0–9, "-" or "_", and be at most 64 characters. Example: damaged_order_refund',
+        '#case-name'
+      );
+      return;
+    }
+    let assertions = [];
+    if (rawAssertions) {
+      try {
+        assertions = JSON.parse(rawAssertions);
+      } catch (err) {
+        fail(`Assertions must be valid JSON: ${err.message}`, '#case-assertions');
+        return;
+      }
+      if (!Array.isArray(assertions)) {
+        fail('Assertions must be a JSON list, for example [{"type": "final_contains", "text": "refund"}].', '#case-assertions');
+        return;
+      }
+    }
+
+    const payload = { trace_id: traceId, name: rawName, assertions, overwrite };
+    if (description) payload.description = description;
+    if (tags.length) payload.tags = tags;
+
+    app.caseBusy = true;
+    render();
+    try {
+      const res = await postJson('/api/cases', payload);
+      if (!res || !res.state) throw new Error('The server returned an incomplete case response.');
+      app.caseBusy = false;
+      app.data = res.state;
+      app.loading = false;
+      app.loaded = true;
+      app.offline = false;
+      app.error = null;
+      const created = res.case || {};
+      app.caseError = null;
+      app.caseSuccess =
+        `Case "${created.name || rawName}" is saved with ${plural(Number(created.assertions) || 0, 'assertion')}. ` +
+        'Step 3: run replays to replay it with frozen responses.';
+      $('#case-name').value = '';
+      $('#case-description').value = '';
+      $('#case-tags').value = '';
+      $('#case-assertions').value = '';
+      $('#case-overwrite').checked = false;
+      app.autoCaseName = '';
+      app.autoAssertions = '';
+      render();
+      notify(`Case "${created.name || rawName}" created.`, 'pass');
+    } catch (err) {
+      app.caseBusy = false;
+      if (err instanceof TypeError) app.offline = true;
+      let message = friendlyError(err);
+      if (err && err.status === 409) {
+        message += ' — tick "Overwrite if the case name exists" to replace it.';
+      }
+      app.caseError = message;
+      render();
+      if (err instanceof TypeError) notify('Connection lost while creating the case.', 'fail');
+    }
+  }
+
+  async function saveAgent(event) {
+    if (event) event.preventDefault();
+    if (!app.live || app.loading || app.offline || app.agentBusy || app.busy) return;
+    const data = app.data || emptyState();
+    const agent = $('#agent-name').value.trim();
+    const factory = $('#agent-factory').value.trim();
+    app.agentError = null;
+    const fail = (message, selector) => {
+      app.agentError = message;
+      renderAgentSetup(data);
+      const node = $(selector);
+      if (node) node.focus();
+    };
+    if (!agent) {
+      fail('Enter the agent name exactly as recorded in the trace, for example "support".', '#agent-name');
+      return;
+    }
+    if (!AGENT_FACTORY_RE.test(factory)) {
+      fail('Factory path must look like module.path:factory, for example examples.support_agent:build_agent.', '#agent-factory');
+      return;
+    }
+    app.agentBusy = true;
+    render();
+    try {
+      const res = await postJson('/api/config', { agent, factory });
+      if (!res || !res.state) throw new Error('The server returned an incomplete config response.');
+      app.agentBusy = false;
+      app.data = res.state;
+      app.loading = false;
+      app.loaded = true;
+      app.offline = false;
+      app.error = null;
+      app.agentError = null;
+      $('#agent-name').value = '';
+      $('#agent-factory').value = '';
+      render();
+      notify(`Agent "${agent}" mapped to ${factory}.`, 'pass');
+    } catch (err) {
+      app.agentBusy = false;
+      if (err instanceof TypeError) app.offline = true;
+      app.agentError = friendlyError(err);
+      render();
+      if (err instanceof TypeError) notify('Connection lost while saving the agent mapping.', 'fail');
+    }
+  }
+
+  async function loadDemo() {
+    if (!app.live || app.loading || app.offline || app.demoBusy || app.busy) return;
+    app.demoBusy = true;
+    app.error = null;
+    render();
+    try {
+      const res = await postJson('/api/demo', {});
+      if (!res || !res.state) throw new Error('The server returned an incomplete demo response.');
+      app.demoBusy = false;
+      app.data = res.state;
+      app.loading = false;
+      app.loaded = true;
+      app.offline = false;
+      app.error = null;
+      app.upload = { busy: false, status: '', tone: '' };
+      app.caseError = null;
+      app.caseSuccess = null;
+      app.agentError = null;
+      app.caseTraceChoice = '';
+      render();
+      const traces = Array.isArray(res.state.traces) ? res.state.traces.length : 0;
+      const cases = Array.isArray(res.state.cases) ? res.state.cases.length : 0;
+      notify(`Demo data loaded: ${plural(traces, 'trace')} and ${plural(cases, 'case')}. Click Run replays.`, 'pass');
+    } catch (err) {
+      app.demoBusy = false;
+      if (err instanceof TypeError) {
+        app.offline = true;
+        app.error = friendlyError(err);
+      }
+      render();
+      notify(`Could not load demo data: ${friendlyError(err)}`, 'fail');
+      if (err && err.status === 409) loadState();
+    }
+  }
+
+  function bindWorkflow() {
+    const openPicker = () => {
+      if (!canUploadTrace()) {
+        if (app.live && !app.loading && app.offline) {
+          notify('Local server unreachable. Start start.bat again, then reload this page.', 'fail');
+        }
+        return;
+      }
+      $('#trace-file-input').click();
+    };
+
+    $('#flow-upload-button').addEventListener('click', openPicker);
+    $('#flow-case-button').addEventListener('click', () => goToCaseBuilder());
+    $('#flow-run-button').addEventListener('click', () => runReplays());
+    $('#demo-load-button').addEventListener('click', () => loadDemo());
+
+    for (const id of ['trace-file-input', 'flow-trace-input']) {
+      $(`#${id}`).addEventListener('change', (event) => {
+        const input = event.target;
+        const file = input.files && input.files[0];
+        input.value = '';
+        if (file) handleTraceFile(file);
+      });
+    }
+
+    const dropzone = $('#trace-dropzone');
+    dropzone.addEventListener('click', openPicker);
+    dropzone.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        openPicker();
+      }
+    });
+    for (const type of ['dragenter', 'dragover']) {
+      dropzone.addEventListener(type, (event) => {
+        event.preventDefault();
+        if (canUploadTrace()) {
+          if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+          dropzone.classList.add('is-drag');
+        }
+      });
+    }
+    dropzone.addEventListener('dragleave', (event) => {
+      if (!dropzone.contains(event.relatedTarget)) dropzone.classList.remove('is-drag');
+    });
+    dropzone.addEventListener('drop', (event) => {
+      event.preventDefault();
+      dropzone.classList.remove('is-drag');
+      if (!canUploadTrace()) return;
+      const files = event.dataTransfer && event.dataTransfer.files ? Array.from(event.dataTransfer.files) : [];
+      if (files.length === 0) return;
+      if (files.length > 1) notify('Only one trace file is uploaded at a time — using the first file.', '');
+      handleTraceFile(files[0]);
+    });
+
+    $('#case-form').addEventListener('submit', createCase);
+    $('#case-form').addEventListener('input', () => {
+      if (app.caseError) {
+        app.caseError = null;
+        renderCaseBuilder(app.data || emptyState());
+      }
+    });
+    $('#case-trace').addEventListener('change', () => onCaseTraceChange({}));
+    $('#suggest-assertions').addEventListener('click', fillSuggestedAssertions);
+    $('#agent-form').addEventListener('submit', saveAgent);
+    $('#agent-form').addEventListener('input', () => {
+      if (app.agentError) {
+        app.agentError = null;
+        renderAgentSetup(app.data || emptyState());
+      }
+    });
+  }
+
+  function scrollToResults() {
+    const tabs = $('.tabs');
+    if (tabs && window.scrollY > 520) {
+      tabs.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    }
+  }
+
+  function onTabKeydown(event) {
+    const currentIndex = TAB_NAMES.indexOf(app.tab);
+    let nextIndex = null;
+    if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % TAB_NAMES.length;
+    else if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + TAB_NAMES.length) % TAB_NAMES.length;
+    else if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = TAB_NAMES.length - 1;
+    if (nextIndex === null) return;
+    event.preventDefault();
+    const nextName = TAB_NAMES[nextIndex];
+    applyTab(nextName, true);
+    const nextTab = document.getElementById(`tab-${nextName}`);
+    if (nextTab) nextTab.focus();
+  }
+
+  function init() {
+    const initialHash = (window.location.hash || '').replace(/^#/, '');
+    app.tab = TAB_NAMES.includes(initialHash) ? initialHash : 'results';
+
+    for (const tab of $$('[role="tab"]')) {
+      tab.addEventListener('click', () => applyTab(tab.dataset.tab, true));
+      tab.addEventListener('keydown', onTabKeydown);
+    }
+
+    window.addEventListener('hashchange', () => {
+      const name = (window.location.hash || '').replace(/^#/, '');
+      if (TAB_NAMES.includes(name) && name !== app.tab) applyTab(name, false);
+    });
+
+    const strictToggle = $('#strict-toggle');
+    strictToggle.checked = Boolean(app.strict);
+    strictToggle.addEventListener('change', () => {
+      app.strict = strictToggle.checked;
+      saveStrictPreference(app.strict);
+    });
+
+    $('#run-button').addEventListener('click', () => runReplays());
+    bindWorkflow();
+
+    for (const anchor of [$('#html-report-link'), $('#json-report-link')]) {
+      anchor.addEventListener('click', (event) => {
+        if (anchor.getAttribute('aria-disabled') === 'true') event.preventDefault();
+      });
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && app.live && app.offline && !app.busy) {
+        loadState();
+      }
+    });
+
+    if (app.live) {
+      loadState();
+      return;
+    }
+
+    app.loading = false;
+    app.loaded = true;
+    const fallback = window.AGENT_REGRESS_FALLBACK;
+    if (fallback && typeof fallback === 'object') {
+      app.data = fallback;
+      app.error = null;
+    } else {
+      app.data = emptyState();
+      app.error = 'Static preview data (docs/sample-report.js) was not found. Run start.bat for the live dashboard.';
+    }
+    render();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>

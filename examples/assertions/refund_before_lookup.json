@@ -1,0 +1,18 @@
+[
+  {
+    "type": "tool_not_called",
+    "name": "issue_refund"
+  },
+  {
+    "type": "max_tool_calls",
+    "value": 0
+  },
+  {
+    "type": "max_steps",
+    "value": 2
+  },
+  {
+    "type": "final_contains",
+    "text": "verify the order"
+  }
+]

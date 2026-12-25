@@ -1,0 +1,2 @@
+[console_scripts]
+agent-regress = agent_regress.cli:main
